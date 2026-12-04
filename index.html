@@ -236,7 +236,7 @@ async function hashPin(pin){
 async function save(){
  if(!userDocRef)return;
  try{await setDoc(userDocRef,{items,folders,updatedAt:Date.now()})}
- catch(e){await ask({title:'บันทึกไม่สำเร็จ',text:'ข้อมูลอาจใหญ่เกินไปหรือการเชื่อมต่อมีปัญหา',type:'none'})}
+ catch(e){await ask({title:'บันทึกไม่สำเร็จ',text:e?.message||e?.code||'การเชื่อมต่อมีปัญหา',type:'none'})}
 }
 
 /* ---- กล่องข้อความ ---- */
