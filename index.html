@@ -135,7 +135,7 @@ main{max-width:1100px;margin:0 auto;padding:20px}
 <section id="viewFolders">
  <div class="fgrid" id="folderGrid"></div>
  <div id="looseWrap" hidden>
-   <div class="sec-title"><span>อนิเมะนอกโฟลเดอร์ (<span id="looseCount">0</span>)</span></div>
+   <div class="sec-title"><span>หน้าแรก (<span id="looseCount">0</span>)</span></div>
    <div class="grid" id="looseGrid"></div>
  </div>
 </section>
@@ -159,7 +159,7 @@ main{max-width:1100px;margin:0 auto;padding:20px}
 .results{display:flex;flex-direction:column;gap:8px}
 .res{display:flex;gap:12px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--card2)}
 .res img{width:46px;height:66px;object-fit:cover;border-radius:6px;flex:none}
-.res .t{flex:1;min-width:0}.res .t b{display:block}.res .t small{color:var(--mute)}
+.res .t{flex:1;min-width:0}.res .t b{display:block}
 .add{border:0;background:var(--accent);color:#000;padding:8px 14px;border-radius:10px;font-weight:600}.add:disabled{background:#2bb673;color:#fff}
 details{border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;color:var(--mute)}
 .manual{display:flex;flex-direction:column;gap:10px;margin-top:12px}
@@ -171,9 +171,9 @@ details{border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer
  <div class="form">
    <div><label for="addFolder">เพิ่มลงโฟลเดอร์</label><select id="addFolder" style="width:100%"></select></div>
    <form id="lookup">
-     <label for="q">วางลิงก์ MyAnimeList หรือพิมพ์ชื่อเรื่อง</label>
-     <div style="display:flex;gap:8px"><input class="txt" id="q" placeholder="https://myanimelist.net/anime/52991/... หรือ Frieren"><button class="go">ค้นหา</button></div>
-     <div class="hint">ลิงก์ MAL จะเจอเรื่องนั้นทันที · พิมพ์ชื่อจะขึ้นผลลัพธ์ให้เลือก</div>
+     <label for="q">วางลิงก์อนิเมะ (MAL, AniList, เว็บดู/รีวิว) หรือพิมพ์ชื่อเรื่อง</label>
+     <div style="display:flex;gap:8px"><input class="txt" id="q" placeholder="วางลิงก์เว็บไหนก็ได้ หรือพิมพ์ชื่อเรื่อง เช่น Frieren"><button class="go">ค้นหา</button></div>
+     <div class="hint">วางลิงก์จะดึงเฉพาะภาพปกกับชื่อเรื่องมาให้ทันที · พิมพ์ชื่อจะขึ้นผลลัพธ์ให้เลือก</div>
    </form>
    <div class="status" id="status"></div>
    <div class="results" id="results"></div>
@@ -336,7 +336,7 @@ async function renameFolder(f){
 
 async function deleteFolder(f){
  if(!(await verifyFolderPin(f)))return;
- const ok=await ask({title:'ลบโฟลเดอร์ "'+f.name+'"?',text:'อนิเมะข้างในจะไม่ถูกลบ แค่ย้ายออกมาอยู่หน้านอกโฟลเดอร์',type:'none',okText:'ลบ'});
+ const ok=await ask({title:'ลบโฟลเดอร์ "'+f.name+'"?',text:'อนิเมะข้างในจะไม่ถูกลบ แค่ย้ายออกมาอยู่หน้าแรก',type:'none',okText:'ลบ'});
  if(ok){items.forEach(i=>{if(i.folder==f.id)i.folder=''});folders=folders.filter(x=>x!==f);if(cur==f.id)cur=null;await save();render()}
 }
 
@@ -356,7 +356,7 @@ function show(tab){
 $('tabList').onclick=()=>{cur=null;show('list');render()};
 $('tabAdd').onclick=()=>show('add');
 
-function folderOpts(sel){return`<option value="">นอกโฟลเดอร์ (หน้าแรก)</option>`+folders.map(f=>`<option value="${f.id}" ${f.id==sel?'selected':''}>${f.pinHash?'🔒':'📁'} ${esc(f.name)}</option>`).join('')}
+function folderOpts(sel){return`<option value="">หน้าแรก</option>`+folders.map(f=>`<option value="${f.id}" ${f.id==sel?'selected':''}>${f.pinHash?'🔒':'📁'} ${esc(f.name)}</option>`).join('')}
 function fillFolderSelect(){$('addFolder').innerHTML=folderOpts(cur||'')}
 
 /* ---- สร้างปกซ้อนเอียงซ้าย-ขวา + เบลอเทาเมื่อล็อค ---- */
@@ -380,7 +380,7 @@ function animeCardsHtml(list){
  <div class="row"><button type="button" class="copy">คัดลอกชื่อ</button><button type="button" class="del" title="ลบ">🗑</button></div></div></div>`).join('');
 }
 
-/* ---- แสดงหน้าแรก (โฟลเดอร์ + เมนู 3 จุด + เรื่องนอกโฟลเดอร์) ---- */
+/* ---- แสดงหน้าแรก (โฟลเดอร์ + เมนู 3 จุด + เรื่องหน้าแรก) ---- */
 function closeAllMenus(){document.querySelectorAll('.fmenu').forEach(m=>m.hidden=true)}
 document.addEventListener('click',closeAllMenus);
 
@@ -504,24 +504,73 @@ function handleCardChange(e){
 $('grid').onclick=handleCardClick;$('grid').onchange=handleCardChange;
 $('looseGrid').onclick=handleCardClick;$('looseGrid').onchange=handleCardChange;
 
-/* ---- ค้นหาจาก MyAnimeList (Jikan API) ---- */
+/* ---- อ่านลิงก์หลายเว็บ + ค้นหาชื่อเรื่อง (เอาแค่ภาพปกกับชื่อเรื่อง) ---- */
+function cleanWebTitle(t){
+ return String(t||'').replace(/\s*[-|–—:]\s*(ดูอนิเมะ|พากย์ไทย|ซับไทย|ตอนที่\s*\d+|Watch\s+Online|Watch|Anime|MyAnimeList|AniList|Bilibili|Netflix|Crunchyroll).*$/i,'').trim()||String(t||'').trim();
+}
+
+async function lookupByUrl(rawUrl){
+ const mal=rawUrl.match(/myanimelist\.net\/anime\/(\d+)/i);
+ if(mal){
+  const r=await fetch(`https://api.jikan.moe/v4/anime/${mal[1]}`);
+  if(r.ok){
+   const {data}=await r.json();
+   if(data)return[{title:data.title,img:data.images?.jpg?.large_image_url||data.images?.jpg?.image_url||''}];
+  }
+ }
+ const ali=rawUrl.match(/anilist\.co\/anime\/(\d+)/i);
+ if(ali){
+  const r=await fetch('https://graphql.anilist.co',{
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({query:'query($id:Int){Media(id:$id,type:ANIME){title{romaji english native}coverImage{extraLarge large}}}',variables:{id:Number(ali[1])}})
+  });
+  if(r.ok){
+   const j=await r.json(),m=j?.data?.Media;
+   if(m)return[{title:m.title?.english||m.title?.romaji||m.title?.native||'',img:m.coverImage?.extraLarge||m.coverImage?.large||''}];
+  }
+ }
+ try{
+  const r=await fetch(`https://api.microlink.io/?url=${encodeURIComponent(rawUrl)}`);
+  if(r.ok){
+   const j=await r.json(),d=j?.data;
+   if(d&&(d.title||d.image?.url))return[{title:cleanWebTitle(d.title),img:d.image?.url||''}];
+  }
+ }catch(e){}
+ try{
+  const r=await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(rawUrl)}`);
+  if(r.ok){
+   const j=await r.json();
+   const doc=new DOMParser().parseFromString(j.contents||'','text/html');
+   const t=doc.querySelector('meta[property="og:title"]')?.content||doc.querySelector('title')?.textContent||'';
+   let img=doc.querySelector('meta[property="og:image"]')?.content||'';
+   if(img&&img.startsWith('/'))img=new URL(img,rawUrl).href;
+   if(t)return[{title:cleanWebTitle(t),img}];
+  }
+ }catch(e){}
+ return [];
+}
+
 let found=[];
 $('lookup').onsubmit=async e=>{
  e.preventDefault();const q=$('q').value.trim();if(!q)return;
- $('status').textContent='กำลังค้นหา...';$('results').innerHTML='';
+ $('status').textContent='กำลังดึงข้อมูล...';$('results').innerHTML='';
  try{
-  const m=q.match(/myanimelist\.net\/anime\/(\d+)/i);
-  const url=m?`https://api.jikan.moe/v4/anime/${m[1]}`:`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(q)}&limit=8&sfw=true`;
-  const r=await fetch(url);if(!r.ok)throw 0;const j=await r.json();
-  found=m?[j.data]:(j.data||[]);
-  $('status').textContent=found.length?`พบ ${found.length} เรื่อง`:'ไม่พบเรื่องที่ค้นหา';
-  $('results').innerHTML=found.map((a,idx)=>`<div class="res">${a.images?.jpg?.image_url?`<img src="${esc(a.images.jpg.image_url)}" alt="">`:''}<div class="t"><b>${esc(a.title)}</b><small>${esc(a.type||'')} ${a.year||''}</small></div><button type="button" class="add" data-idx="${idx}">+ เพิ่ม</button></div>`).join('');
+  if(/^https?:\/\//i.test(q)){
+   found=await lookupByUrl(q);
+  }else{
+   const r=await fetch(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(q)}&limit=8&sfw=true`);
+   if(!r.ok)throw 0;
+   const j=await r.json();
+   found=(j.data||[]).map(a=>({title:a.title,img:a.images?.jpg?.large_image_url||a.images?.jpg?.image_url||''}));
+  }
+  $('status').textContent=found.length?`พบ ${found.length} เรื่อง`:'อ่านลิงก์หรือค้นหาไม่สำเร็จ ลองเพิ่มเองด้านล่างได้ครับ';
+  $('results').innerHTML=found.map((a,idx)=>`<div class="res">${a.img?`<img src="${esc(a.img)}" alt="">`:''}<div class="t"><b>${esc(a.title)}</b></div><button type="button" class="add" data-idx="${idx}">+ เพิ่ม</button></div>`).join('');
  }catch(err){$('status').textContent='ค้นหาไม่สำเร็จ ลองใหม่อีกครั้งหรือเพิ่มเองด้านล่าง'}
 };
 $('results').onclick=e=>{
  const b=e.target.closest('.add');if(!b)return;
  const a=found[b.dataset.idx];if(!a)return;
- items.push({id:Date.now(),title:a.title,img:a.images?.jpg?.large_image_url||a.images?.jpg?.image_url||'',url:a.url||'',stars:0,folder:$('addFolder').value});
+ items.push({id:Date.now(),title:a.title,img:a.img||'',url:'',stars:0,folder:$('addFolder').value});
  save();render();b.textContent='เพิ่มแล้ว ✓';b.disabled=true;
 };
 
