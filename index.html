@@ -85,14 +85,15 @@ main{max-width:1100px;margin:0 auto;padding:20px}
 
 /* สถานะล็อค: เบลอเทา + ป้ายล็อค */
 .fitem.islocked .sbook{filter:blur(12px) grayscale(1) brightness(.42);border-color:rgba(255,255,255,.2);box-shadow:0 8px 20px rgba(0,0,0,.75)}
+.fitem.islocked:hover .sbook{border-color:rgba(255,255,255,.3);box-shadow:0 8px 20px rgba(0,0,0,.75)}
 .fitem.islocked:hover .sbook.b0{border-color:rgba(255,255,255,.35);box-shadow:0 0 14px rgba(255,255,255,.18)}
-.flock-overlay{position:absolute;z-index:10;width:70%;aspect-ratio:2/3;border-radius:14px;background:rgba(120,120,120,.22);backdrop-filter:blur(6px);border:1.5px solid rgba(255,255,255,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;font-weight:700;font-size:1rem;box-shadow:0 0 18px rgba(255,255,255,.2),0 10px 24px rgba(0,0,0,.55);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.flock-overlay{position:absolute;z-index:10;width:70%;aspect-ratio:2/3;border-radius:14px;background:rgba(120,120,120,.22);backdrop-filter:blur(6px);border:1.5px solid rgba(255,255,255,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;font-weight:700;font-size:1rem;box-shadow:0 10px 24px rgba(0,0,0,.55);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
 .flock-overlay span{font-size:2rem}
-.fitem.islocked:hover .flock-overlay{transform:translateY(-4px) scale(1.02);border-color:rgba(255,255,255,.85);box-shadow:0 0 24px rgba(255,255,255,.35)}
+.fitem.islocked:hover .flock-overlay{transform:translateY(-4px) scale(1.02);border-color:rgba(255,255,255,.9);box-shadow:0 0 26px rgba(255,255,255,.4)}
 
-.fempty{width:76%;aspect-ratio:2/3;border-radius:16px;border:1.5px solid rgba(255,255,255,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 0 14px rgba(255,255,255,.12),0 8px 22px rgba(0,0,0,.45);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;background:linear-gradient(145deg,#181818,#101010);color:var(--mute);font-size:.88rem}
+.fempty{width:76%;aspect-ratio:2/3;border-radius:16px;border:1.5px solid rgba(255,255,255,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 22px rgba(0,0,0,.45);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;background:linear-gradient(145deg,#181818,#101010);color:var(--mute);font-size:.88rem}
 .fempty span{font-size:2.1rem}
-.fitem:hover .fempty{transform:translateY(-4px);border-color:rgba(255,255,255,.75);box-shadow:0 0 22px rgba(255,255,255,.28)}
+.fitem:hover .fempty{transform:translateY(-4px);border-color:rgba(255,255,255,.85);box-shadow:0 0 24px rgba(255,255,255,.35)}
 .fbadge{position:absolute;bottom:10px;right:14px;z-index:12;font-size:.75rem;font-weight:600;background:rgba(0,0,0,.78);color:#fff;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(4px)}
 
 .finfo{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 8px;position:relative}
@@ -208,7 +209,7 @@ details{border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
  apiKey: "AIzaSyAdZnZHDEBdMj7Ma7fkBzY65DIHHuVsgdI",
@@ -224,7 +225,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const $=id=>document.getElementById(id);
-let items=[],folders=[],cur=null,userDocRef=null,unsubSnap=null;
+let items=[],folders=[],cur=null,userDocRef=null,itemsColRef=null,unsubMeta=null,unsubItems=null;
 const unlocked=new Set();
 
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -233,10 +234,22 @@ async function hashPin(pin){
  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 }
 
-async function save(){
+async function saveFolders(){
  if(!userDocRef)return;
- try{await setDoc(userDocRef,{items,folders,updatedAt:Date.now()})}
- catch(e){await ask({title:'บันทึกไม่สำเร็จ',text:e?.message||e?.code||'การเชื่อมต่อมีปัญหา',type:'none'})}
+ try{await setDoc(userDocRef,{folders,updatedAt:Date.now()})}
+ catch(e){await ask({title:'บันทึกโฟลเดอร์ไม่สำเร็จ',text:e?.message||e?.code||'การเชื่อมต่อมีปัญหา',type:'none'})}
+}
+
+async function saveItem(item){
+ if(!itemsColRef)return;
+ try{await setDoc(doc(itemsColRef,String(item.id)),item)}
+ catch(e){await ask({title:'บันทึกเรื่องไม่สำเร็จ',text:e?.message||e?.code||'การเชื่อมต่อมีปัญหา',type:'none'})}
+}
+
+async function deleteItemDoc(id){
+ if(!itemsColRef)return;
+ try{await deleteDoc(doc(itemsColRef,String(id)))}
+ catch(e){await ask({title:'ลบไม่สำเร็จ',text:e?.message||e?.code||'การเชื่อมต่อมีปัญหา',type:'none'})}
 }
 
 /* ---- กล่องข้อความ ---- */
@@ -274,24 +287,37 @@ $('regBtn').onclick=async()=>{
 $('logoutBtn').onclick=()=>signOut(auth);
 
 onAuthStateChanged(auth,user=>{
- if(unsubSnap){unsubSnap();unsubSnap=null}
+ if(unsubMeta){unsubMeta();unsubMeta=null}
+ if(unsubItems){unsubItems();unsubItems=null}
  unlocked.clear();
  if(!user){
-  userDocRef=null;items=[];folders=[];cur=null;
+  userDocRef=null;itemsColRef=null;items=[];folders=[];cur=null;
   $('authView').hidden=false;$('appMain').hidden=true;$('navBtns').hidden=true;
   return;
  }
  $('authView').hidden=true;$('appMain').hidden=false;$('navBtns').hidden=false;
  $('userName').textContent=user.displayName||user.email||'บัญชีผู้ใช้';
  userDocRef=doc(db,'users',user.uid,'data','watchlist');
- unsubSnap=onSnapshot(userDocRef,snap=>{
+ itemsColRef=collection(db,'users',user.uid,'items');
+
+ unsubMeta=onSnapshot(userDocRef,async snap=>{
   const d=snap.exists()?snap.data():{};
-  items=Array.isArray(d.items)?d.items:[];
   folders=Array.isArray(d.folders)?d.folders:[];
-  items.forEach(i=>{i.stars??=0;i.folder??=''});
+  if(Array.isArray(d.items)&&d.items.length>0){
+   try{
+    await Promise.all(d.items.map(it=>setDoc(doc(itemsColRef,String(it.id)),{id:it.id,title:it.title||'',img:it.img||'',url:it.url||'',stars:it.stars??0,folder:it.folder??''})));
+    await setDoc(userDocRef,{folders,updatedAt:Date.now()});
+   }catch(e){}
+  }
   if(cur&&!folders.some(f=>f.id==cur))cur=null;
   render();
   if(!$('viewAdd').hidden)fillFolderSelect();
+ });
+
+ unsubItems=onSnapshot(itemsColRef,snap=>{
+  items=snap.docs.map(d=>d.data());
+  items.forEach(i=>{i.stars??=0;i.folder??=''});
+  render();
  });
 });
 
@@ -315,13 +341,13 @@ async function toggleLockFolder(f){
   f.pinHash=await hashPin(v);
   if(cur===f.id)unlocked.add(f.id);
   else unlocked.delete(f.id);
-  await save();render();
+  await saveFolders();render();
  }else{
   const v=await ask({title:`🔓 ยกเลิกรหัสล็อค "${f.name}"`,text:'ใส่รหัส PIN 6 หลักปัจจุบันเพื่อปิดการล็อคถาวร',type:'password',placeholder:'ตัวเลข 6 หลัก',numeric:true,maxLen:6,validate:v=>/^\d{6}$/.test(v)?'':'กรุณาใส่ตัวเลข 6 หลัก'});
   if(!v)return;
   if((await hashPin(v))!==f.pinHash){await ask({title:'รหัส PIN ไม่ถูกต้อง',type:'none'});return}
   delete f.pinHash;unlocked.delete(f.id);
-  await save();render();
+  await saveFolders();render();
  }
 }
 
@@ -330,18 +356,25 @@ async function createFolder(){
  if(!n)return;
  const id=String(Date.now());
  folders.push({id,name:n});
- await save();render();
+ await saveFolders();render();
 }
 
 async function renameFolder(f){
  const n=await ask({title:'เปลี่ยนชื่อโฟลเดอร์',value:f.name,validate:v=>v?'':'ใส่ชื่อก่อน'});
- if(n){f.name=n;await save();render()}
+ if(n){f.name=n;await saveFolders();render()}
 }
 
 async function deleteFolder(f){
  if(!(await verifyFolderPin(f)))return;
  const ok=await ask({title:'ลบโฟลเดอร์ "'+f.name+'"?',text:'อนิเมะข้างในจะไม่ถูกลบ แค่ย้ายออกมาอยู่หน้าแรก',type:'none',okText:'ลบ'});
- if(ok){items.forEach(i=>{if(i.folder==f.id)i.folder=''});folders=folders.filter(x=>x!==f);if(cur==f.id)cur=null;await save();render()}
+ if(ok){
+  const moved=items.filter(i=>i.folder==f.id);
+  moved.forEach(i=>{i.folder=''});
+  folders=folders.filter(x=>x!==f);
+  if(cur==f.id)cur=null;
+  await Promise.all([saveFolders(),...moved.map(i=>saveItem(i))]);
+  render();
+ }
 }
 
 /* ---- การเปลี่ยนหน้า ---- */
@@ -515,24 +548,24 @@ async function handleCardClick(e){
   const item=items.find(x=>x.id==cact.dataset.cid);if(!item)return;
   if(cact.dataset.cact==='ren'){
    const n=await ask({title:'เปลี่ยนชื่อเรื่อง',value:item.title,validate:v=>v?'':'ใส่ชื่อเรื่องก่อน'});
-   if(n){item.title=n;save();render()}
+   if(n){item.title=n;await saveItem(item);render()}
   }else if(cact.dataset.cact==='del'){
    const ok=await ask({title:'ลบ "'+item.title+'"?',text:'ลบออกจากรายการของคุณ',type:'none',okText:'ลบ'});
-   if(ok){items=items.filter(x=>x!==item);save();render()}
+   if(ok){items=items.filter(x=>x!==item);await deleteItemDoc(item.id);render()}
   }
   return;
  }
  const card=e.target.closest('.card');if(!card)return;
  const item=items.find(x=>x.id==card.dataset.id);if(!item)return;
  const star=e.target.closest('[data-s]');
- if(star){item.stars=Number(star.dataset.s);save();render();return}
+ if(star){item.stars=Number(star.dataset.s);await saveItem(item);render();return}
  const cp=e.target.closest('.copy');
  if(cp){try{await navigator.clipboard.writeText(item.title)}catch(err){}cp.textContent='คัดลอกแล้ว ✓';cp.classList.add('done');setTimeout(()=>{cp.textContent='คัดลอกชื่อ';cp.classList.remove('done')},1200)}
 }
 function handleCardChange(e){
  if(!e.target.classList.contains('move'))return;
  const card=e.target.closest('.card');const item=items.find(x=>x.id==card.dataset.id);
- if(item){item.folder=e.target.value;save();render()}
+ if(item){item.folder=e.target.value;saveItem(item);render()}
 }
 $('grid').onclick=handleCardClick;$('grid').onchange=handleCardChange;
 $('looseGrid').onclick=handleCardClick;$('looseGrid').onchange=handleCardChange;
@@ -558,7 +591,7 @@ function extractSlugTitle(rawUrl){
 }
 
 function isGoodImg(u){
- return Boolean(u)&&!/\.(ico|svg)(\?|$)/i.test(u)&&!/favicon|logo/i.test(u);
+ return Boolean(u)&&!/\.(ico|svg)(\?|$)/i.test(u)&&!/favicon|logo/i.test(u)&&u.length<4000;
 }
 
 function absUrl(u,base){
@@ -670,11 +703,12 @@ $('lookup').onsubmit=async e=>{
   $('results').innerHTML=found.map((a,idx)=>`<div class="res">${a.img?`<img src="${esc(a.img)}" alt="" referrerpolicy="no-referrer">`:''}<div class="t"><b>${esc(a.title)}</b></div><button type="button" class="add" data-idx="${idx}">+ เพิ่ม</button></div>`).join('');
  }catch(err){$('status').textContent='ค้นหาไม่สำเร็จ ลองใหม่อีกครั้งหรือเพิ่มเองด้านล่าง'}
 };
-$('results').onclick=e=>{
+$('results').onclick=async e=>{
  const b=e.target.closest('.add');if(!b)return;
  const a=found[b.dataset.idx];if(!a)return;
- items.push({id:Date.now(),title:a.title,img:a.img||'',url:'',stars:0,folder:$('addFolder').value});
- save();render();b.textContent='เพิ่มแล้ว ✓';b.disabled=true;
+ const item={id:Date.now(),title:a.title,img:a.img||'',url:'',stars:0,folder:$('addFolder').value};
+ items.push(item);
+ await saveItem(item);render();b.textContent='เพิ่มแล้ว ✓';b.disabled=true;
 };
 
 /* ---- เพิ่มเองแบบไม่ใช้ลิงก์ ---- */
@@ -682,17 +716,19 @@ let manualImg='';
 function readImg(file){
  if(!file||!file.type.startsWith('image/'))return;
  const fr=new FileReader();
- fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,300/im.width);c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);manualImg=c.toDataURL('image/jpeg',.75);$('preview').innerHTML=`<img src="${manualImg}" alt="">`;$('dropText').textContent='คลิกเพื่อเปลี่ยนรูป'};im.src=fr.result};
+ fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,260/im.width);c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);manualImg=c.toDataURL('image/jpeg',.72);$('preview').innerHTML=`<img src="${manualImg}" alt="">`;$('dropText').textContent='คลิกเพื่อเปลี่ยนรูป'};im.src=fr.result};
  fr.readAsDataURL(file);
 }
 $('drop').onclick=()=>$('file').click();
 $('drop').ondragover=e=>e.preventDefault();
 $('drop').ondrop=e=>{e.preventDefault();readImg(e.dataTransfer.files[0])};
 $('file').onchange=e=>readImg(e.target.files[0]);
-$('manual').onsubmit=e=>{
+$('manual').onsubmit=async e=>{
  e.preventDefault();const t=$('name').value.trim();if(!t)return;
- items.push({id:Date.now(),title:t,img:manualImg,url:'',stars:0,folder:$('addFolder').value});
- save();$('manual').reset();manualImg='';$('preview').innerHTML='';$('dropText').textContent='คลิกเลือกรูปปก หรือลากรูปมาวาง';
+ const item={id:Date.now(),title:t,img:manualImg,url:'',stars:0,folder:$('addFolder').value};
+ items.push(item);
+ await saveItem(item);
+ $('manual').reset();manualImg='';$('preview').innerHTML='';$('dropText').textContent='คลิกเลือกรูปปก หรือลากรูปมาวาง';
  const targetFolder=$('addFolder').value;
  cur=targetFolder?targetFolder:null;
  show('list');render();
