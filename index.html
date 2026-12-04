@@ -29,7 +29,7 @@ main{max-width:1100px;margin:0 auto;padding:20px}
 <header>
  <h1><span class="a">Anime</span><span class="n">NAJA</span></h1>
  <nav id="navBtns" hidden>
-   <button id="tabList" class="on">รายการ (<span id="count">0</span>)</button>
+   <button id="tabList" class="on">โฟลเดอร์ (<span id="count">0</span>)</button>
    <button id="tabAdd">+ เพิ่มอนิเมะ</button>
    <span class="userpill" id="userName"></span>
    <button id="logoutBtn" title="ออกจากระบบ">ออก</button>
@@ -68,12 +68,27 @@ main{max-width:1100px;margin:0 auto;padding:20px}
 
 <main id="appMain" hidden>
 <style>
-.folders{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
-.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:999px}
-.chip.on{background:var(--accent);border-color:var(--accent);color:#000;font-weight:600}
-.chip.new{border-style:dashed;color:var(--mute)}
-.fbar{display:flex;gap:8px;margin:-4px 0 14px;color:var(--mute);font-size:.9rem;align-items:center}
-.link{background:none;border:0;color:var(--mute);text-decoration:underline;padding:0}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:16px}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;cursor:pointer;position:relative;min-height:155px;transition:border-color .15s,transform .15s}
+.fcard:hover{border-color:var(--accent);transform:translateY(-2px)}
+.fcard.new{border-style:dashed;align-items:center;justify-content:center;color:var(--mute);text-align:center}
+.fcard.new .ficon{font-size:2rem;color:var(--accent)}
+.ftop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ficon{font-size:2.2rem;line-height:1}
+.fbadge{font-size:.75rem;padding:3px 8px;border-radius:999px;background:var(--card2);color:var(--mute);border:1px solid var(--line)}
+.fbadge.locked{color:var(--accent);border-color:rgba(255,138,31,.4)}
+.fname{font-weight:700;font-size:1.05rem;word-break:break-word;margin-top:auto}
+.fmeta{color:var(--mute);font-size:.82rem}
+.facts{display:flex;gap:6px;border-top:1px solid var(--line);padding-top:8px;margin-top:2px}
+.facts button{flex:1;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:8px;padding:4px 6px;font-size:.8rem}
+.facts button:hover{border-color:var(--accent)}
+
+.fhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.back{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:999px;font-weight:600}
+.ftitle{font-size:1.25rem;font-weight:700;flex:1;min-width:140px}
+.fhead .act{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:10px;font-size:.88rem}
+.fhead .act.on{border-color:var(--accent);color:var(--accent)}
+
 .tools{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}.tools input{flex:1;min-width:180px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
@@ -88,16 +103,21 @@ main{max-width:1100px;margin:0 auto;padding:20px}
 .del{border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:10px;padding:0 10px}
 .empty{text-align:center;color:var(--mute);padding:60px 20px}
 </style>
-<section id="viewList">
- <div class="folders" id="folders"></div>
- <div class="fbar" id="fbar" hidden></div>
+
+<section id="viewFolders">
+ <div class="fgrid" id="folderGrid"></div>
+</section>
+
+<section id="viewList" hidden>
+ <div class="fhead" id="fhead"></div>
  <div class="tools">
-   <input class="txt" id="search" placeholder="🔍 ค้นหาในลิสต์...">
+   <input class="txt" id="search" placeholder="🔍 ค้นหาในโฟลเดอร์นี้...">
    <select id="sort"><option value="new">เพิ่มล่าสุด</option><option value="az">ชื่อ A → Z</option><option value="za">ชื่อ Z → A</option><option value="star">ดาวมากสุด</option></select>
  </div>
  <div class="grid" id="grid"></div>
- <div class="empty" id="empty" hidden>ยังไม่มีอนิเมะตรงนี้ — กด <b>+ เพิ่มอนิเมะ</b> เพื่อเริ่มเลย</div>
+ <div class="empty" id="empty" hidden>ยังไม่มีอนิเมะในโฟลเดอร์นี้ — กด <b>+ เพิ่มอนิเมะ</b> เพื่อเริ่มเลย</div>
 </section>
+
 <style>
 .form{max-width:620px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:14px}
 .form label{font-weight:600;font-size:.95rem;display:block;margin-bottom:6px}
@@ -137,6 +157,7 @@ details{border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer
  </div>
 </section>
 </main>
+
 <style>
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:20;padding:20px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}
@@ -167,8 +188,14 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const $=id=>document.getElementById(id);
-let items=[],folders=[],cur='all',userDocRef=null,unsubSnap=null;
+let items=[],folders=[],cur=null,userDocRef=null,unsubSnap=null;
+const unlocked=new Set();
+
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+async function hashPin(pin){
+ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('naja-pin:'+pin));
+ return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
 
 async function save(){
  if(!userDocRef)return;
@@ -177,8 +204,12 @@ async function save(){
 }
 
 /* ---- กล่องข้อความ ---- */
-function ask({title,text='',value='',type='text',placeholder='',okText='ตกลง',validate}){return new Promise(res=>{
- $('mTitle').textContent=title;$('mText').textContent=text;const inp=$('mInput');inp.type=type;inp.value=value;inp.placeholder=placeholder;inp.hidden=type==='none';$('mErr').textContent='';$('mOk').textContent=okText;
+function ask({title,text='',value='',type='text',placeholder='',okText='ตกลง',numeric=false,maxLen=0,validate}){return new Promise(res=>{
+ $('mTitle').textContent=title;$('mText').textContent=text;
+ const inp=$('mInput');inp.type=type;inp.value=value;inp.placeholder=placeholder;inp.hidden=type==='none';
+ inp.inputMode=numeric?'numeric':'text';
+ if(maxLen>0)inp.maxLength=maxLen;else inp.removeAttribute('maxlength');
+ $('mErr').textContent='';$('mOk').textContent=okText;
  $('modal').hidden=false;if(!inp.hidden)setTimeout(()=>inp.focus(),30);
  const done=v=>{$('modal').hidden=true;$('mform').onsubmit=null;$('mCancel').onclick=null;res(v)};
  $('mCancel').onclick=()=>done(null);$('mCancel').hidden=false;
@@ -193,33 +224,24 @@ function authErrMsg(e){
  if(c==='auth/weak-password')return 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร';
  if(c==='auth/invalid-email')return 'รูปแบบอีเมลไม่ถูกต้อง';
  if(c==='auth/popup-closed-by-user')return 'ยกเลิกการเข้าสู่ระบบ';
- if(c==='auth/unauthorized-domain')return 'โดเมนนี้ยังไม่ได้รับอนุญาตใน Firebase (เพิ่มใน Authorized domains)';
+ if(c==='auth/unauthorized-domain')return 'โดเมนนี้ยังไม่ได้รับอนุญาตใน Firebase';
  return 'เกิดข้อผิดพลาด: '+(e?.message||c);
 }
 
-$('googleBtn').onclick=async()=>{
- $('aErr').textContent='';
- try{await signInWithPopup(auth,new GoogleAuthProvider())}
- catch(e){$('aErr').textContent=authErrMsg(e)}
-};
-$('authForm').onsubmit=async e=>{
- e.preventDefault();$('aErr').textContent='';
- try{await signInWithEmailAndPassword(auth,$('aEmail').value.trim(),$('aPass').value)}
- catch(e){$('aErr').textContent=authErrMsg(e)}
-};
+$('googleBtn').onclick=async()=>{$('aErr').textContent='';try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){$('aErr').textContent=authErrMsg(e)}};
+$('authForm').onsubmit=async e=>{e.preventDefault();$('aErr').textContent='';try{await signInWithEmailAndPassword(auth,$('aEmail').value.trim(),$('aPass').value)}catch(e){$('aErr').textContent=authErrMsg(e)}};
 $('regBtn').onclick=async()=>{
- $('aErr').textContent='';
- const em=$('aEmail').value.trim(),pw=$('aPass').value;
+ $('aErr').textContent='';const em=$('aEmail').value.trim(),pw=$('aPass').value;
  if(!em||pw.length<6){$('aErr').textContent='กรุณาใส่อีเมลและรหัสผ่านอย่างน้อย 6 ตัว';return}
- try{await createUserWithEmailAndPassword(auth,em,pw)}
- catch(e){$('aErr').textContent=authErrMsg(e)}
+ try{await createUserWithEmailAndPassword(auth,em,pw)}catch(e){$('aErr').textContent=authErrMsg(e)}
 };
 $('logoutBtn').onclick=()=>signOut(auth);
 
 onAuthStateChanged(auth,user=>{
  if(unsubSnap){unsubSnap();unsubSnap=null}
+ unlocked.clear();
  if(!user){
-  userDocRef=null;items=[];folders=[];cur='all';
+  userDocRef=null;items=[];folders=[];cur=null;
   $('authView').hidden=false;$('appMain').hidden=true;$('navBtns').hidden=true;
   return;
  }
@@ -231,41 +253,195 @@ onAuthStateChanged(auth,user=>{
   items=Array.isArray(d.items)?d.items:[];
   folders=Array.isArray(d.folders)?d.folders:[];
   items.forEach(i=>{i.stars??=0;i.folder??=''});
+  if(cur&&cur!=='all'&&cur!=='none'&&!folders.some(f=>f.id==cur))cur=null;
   render();
   if(!$('viewAdd').hidden)fillFolderSelect();
  });
 });
 
-/* ---- หน้า / โฟลเดอร์ ---- */
-function show(v){$('viewList').hidden=v!=='list';$('viewAdd').hidden=v!=='add';$('tabList').classList.toggle('on',v==='list');$('tabAdd').classList.toggle('on',v==='add');if(v==='add'){fillFolderSelect();$('q').focus()}}
-$('tabList').onclick=()=>show('list');$('tabAdd').onclick=()=>show('add');
-function folderOpts(sel){return`<option value="">ไม่มีโฟลเดอร์</option>`+folders.map(f=>`<option value="${f.id}" ${f.id==sel?'selected':''}>📁 ${esc(f.name)}</option>`).join('')}
-function fillFolderSelect(){$('addFolder').innerHTML=folderOpts(cur!=='all'?cur:'')}
-function renderFolders(){
- $('folders').innerHTML=`<button class="chip ${cur==='all'?'on':''}" data-f="all">ทั้งหมด (${items.length})</button>`+folders.map(f=>`<button class="chip ${cur==f.id?'on':''}" data-f="${f.id}">📁 ${esc(f.name)} (${items.filter(i=>i.folder==f.id).length})</button>`).join('')+`<button class="chip new" id="newF">+ โฟลเดอร์ใหม่</button>`;
- const f=folders.find(f=>f.id==cur);$('fbar').hidden=!f;
- if(f)$('fbar').innerHTML=`โฟลเดอร์ <b style="color:var(--ink)">${esc(f.name)}</b> · <button class="link" id="renF">เปลี่ยนชื่อ</button> · <button class="link" id="delF">ลบโฟลเดอร์</button>`;
-}
-$('folders').onclick=async e=>{const b=e.target.closest('[data-f]');if(b){cur=b.dataset.f;render();return}
- if(e.target.id==='newF'){const n=await ask({title:'สร้างโฟลเดอร์ใหม่',placeholder:'เช่น แอคชั่น, ดูกับเพื่อน',validate:v=>v?'':'ใส่ชื่อโฟลเดอร์ก่อน'});if(n){const id=String(Date.now());folders.push({id,name:n});cur=id;save();render()}}};
-$('fbar').onclick=async e=>{const f=folders.find(f=>f.id==cur);if(!f)return;
- if(e.target.id==='renF'){const n=await ask({title:'เปลี่ยนชื่อโฟลเดอร์',value:f.name,validate:v=>v?'':'ใส่ชื่อก่อน'});if(n){f.name=n;save();render()}}
- if(e.target.id==='delF'){const ok=await ask({title:'ลบโฟลเดอร์ "'+f.name+'"?',text:'อนิเมะข้างในจะไม่ถูกลบ แค่ย้ายออกมาเป็น "ไม่มีโฟลเดอร์"',type:'none',okText:'ลบ'});if(ok){items.forEach(i=>{if(i.folder==f.id)i.folder=''});folders=folders.filter(x=>x!==f);cur='all';save();render()}}};
+/* ---- จัดการล็อคโฟลเดอร์ (PIN 6 หลัก) ---- */
+function isLocked(f){return Boolean(f?.pinHash)&&!unlocked.has(f.id)}
 
-/* ---- รายการ ---- */
+async function verifyFolderPin(f){
+ if(!isLocked(f))return true;
+ while(true){
+  const v=await ask({title:`🔒 ปลดล็อค "${f.name}"`,text:'กรอกรหัส PIN ตัวเลข 6 หลักเพื่อเข้าดูโฟลเดอร์นี้',type:'password',placeholder:'ตัวเลข 6 หลัก',numeric:true,maxLen:6,validate:v=>/^\d{6}$/.test(v)?'':'กรุณาใส่ตัวเลขให้ครบ 6 หลัก'});
+  if(v===null)return false;
+  if((await hashPin(v))===f.pinHash){unlocked.add(f.id);return true}
+  await ask({title:'รหัส PIN ไม่ถูกต้อง',text:'ลองใหม่อีกครั้ง',type:'none'});
+ }
+}
+
+async function toggleLockFolder(f){
+ if(!f.pinHash){
+  const v=await ask({title:`🔒 ตั้งรหัสล็อค "${f.name}"`,text:'ตั้งรหัส PIN ตัวเลข 6 หลักสำหรับโฟลเดอร์นี้',type:'password',placeholder:'ตัวเลข 6 หลัก',numeric:true,maxLen:6,validate:v=>/^\d{6}$/.test(v)?'':'ต้องเป็นตัวเลข 6 หลักเท่านั้น'});
+  if(!v)return;
+  f.pinHash=await hashPin(v);
+  unlocked.add(f.id);
+  await save();render();
+ }else{
+  const v=await ask({title:`🔓 ยกเลิกรหัสล็อค "${f.name}"`,text:'ใส่รหัส PIN 6 หลักปัจจุบันเพื่อปิดการล็อคถาวร',type:'password',placeholder:'ตัวเลข 6 หลัก',numeric:true,maxLen:6,validate:v=>/^\d{6}$/.test(v)?'':'กรุณาใส่ตัวเลข 6 หลัก'});
+  if(!v)return;
+  if((await hashPin(v))!==f.pinHash){await ask({title:'รหัส PIN ไม่ถูกต้อง',type:'none'});return}
+  delete f.pinHash;unlocked.delete(f.id);
+  await save();render();
+ }
+}
+
+async function createFolder(){
+ const n=await ask({title:'สร้างโฟลเดอร์ใหม่',placeholder:'เช่น แอคชั่น, ดูกับเพื่อน, ส่วนตัว',validate:v=>v?'':'ใส่ชื่อโฟลเดอร์ก่อน'});
+ if(!n)return;
+ const id=String(Date.now());
+ folders.push({id,name:n});
+ await save();render();
+}
+
+async function renameFolder(f){
+ const n=await ask({title:'เปลี่ยนชื่อโฟลเดอร์',value:f.name,validate:v=>v?'':'ใส่ชื่อก่อน'});
+ if(n){f.name=n;await save();render()}
+}
+
+async function deleteFolder(f){
+ if(!(await verifyFolderPin(f)))return;
+ const ok=await ask({title:'ลบโฟลเดอร์ "'+f.name+'"?',text:'อนิเมะข้างในจะไม่ถูกลบ แค่ย้ายออกมาเป็น "ไม่มีโฟลเดอร์"',type:'none',okText:'ลบ'});
+ if(ok){items.forEach(i=>{if(i.folder==f.id)i.folder=''});folders=folders.filter(x=>x!==f);if(cur==f.id)cur=null;await save();render()}
+}
+
+/* ---- การเปลี่ยนหน้า ---- */
+function show(tab){
+ $('tabList').classList.toggle('on',tab==='list');
+ $('tabAdd').classList.toggle('on',tab==='add');
+ if(tab==='add'){
+  $('viewFolders').hidden=true;$('viewList').hidden=true;$('viewAdd').hidden=false;
+  fillFolderSelect();$('q').focus();
+ }else{
+  $('viewAdd').hidden=true;
+  if(cur===null){$('viewFolders').hidden=false;$('viewList').hidden=true}
+  else{$('viewFolders').hidden=true;$('viewList').hidden=false}
+ }
+}
+$('tabList').onclick=()=>{cur=null;render()};
+$('tabAdd').onclick=()=>show('add');
+
+function folderOpts(sel){return`<option value="">ไม่มีโฟลเดอร์</option>`+folders.map(f=>`<option value="${f.id}" ${f.id==sel?'selected':''}>${f.pinHash?'🔒':'📁'} ${esc(f.name)}</option>`).join('')}
+function fillFolderSelect(){$('addFolder').innerHTML=folderOpts(cur&&cur!=='all'&&cur!=='none'?cur:'')}
+
+/* ---- แสดงหน้าโฟลเดอร์ (สไตล์ GoodNotes) ---- */
+function renderFoldersView(){
+ const lockedIds=new Set(folders.filter(isLocked).map(f=>f.id));
+ const visibleCount=items.filter(i=>!i.folder||!lockedIds.has(i.folder)).length;
+ const noneCount=items.filter(i=>!i.folder).length;
+
+ let html=`<div class="fcard" data-open="all">
+   <div class="ftop"><span class="ficon">📚</span><span class="fbadge">ทั้งหมด</span></div>
+   <div class="fname">ทั้งหมด</div>
+   <div class="fmeta">${visibleCount} เรื่อง ${lockedIds.size?'(ไม่รวมที่ล็อค)':''}</div>
+ </div>`;
+
+ if(noneCount>0||folders.length===0){
+  html+=`<div class="fcard" data-open="none">
+    <div class="ftop"><span class="ficon">📂</span><span class="fbadge">ทั่วไป</span></div>
+    <div class="fname">ไม่มีโฟลเดอร์</div>
+    <div class="fmeta">${noneCount} เรื่อง</div>
+  </div>`;
+ }
+
+ html+=folders.map(f=>{
+  const cnt=items.filter(i=>i.folder==f.id).length;
+  const hasPin=Boolean(f.pinHash);
+  const locked=isLocked(f);
+  return `<div class="fcard" data-open="${f.id}">
+    <div class="ftop">
+      <span class="ficon">${locked?'🔒':'📁'}</span>
+      <span class="fbadge ${hasPin?'locked':''}">${hasPin?(locked?'ล็อคอยู่':'ปลดล็อคแล้ว'):'เปิดอยู่'}</span>
+    </div>
+    <div class="fname">${esc(f.name)}</div>
+    <div class="fmeta">${locked?'ใส่รหัสเพื่อดูรายการ':cnt+' เรื่อง'}</div>
+    <div class="facts">
+      <button type="button" data-act="lock" data-fid="${f.id}" title="${hasPin?'จัดการล็อค':'ตั้งรหัสล็อค 6 หลัก'}">${hasPin?'🔓':'🔒'}</button>
+      <button type="button" data-act="ren" data-fid="${f.id}" title="เปลี่ยนชื่อ">✏️</button>
+      <button type="button" data-act="del" data-fid="${f.id}" title="ลบโฟลเดอร์">🗑️</button>
+    </div>
+  </div>`;
+ }).join('');
+
+ html+=`<div class="fcard new" id="newFolderCard">
+   <div class="ficon">+</div>
+   <div class="fname" style="margin-top:0">โฟลเดอร์ใหม่</div>
+ </div>`;
+
+ $('folderGrid').innerHTML=html;
+}
+
+$('folderGrid').onclick=async e=>{
+ const actBtn=e.target.closest('[data-act]');
+ if(actBtn){
+  e.stopPropagation();
+  const f=folders.find(x=>x.id==actBtn.dataset.fid);if(!f)return;
+  if(actBtn.dataset.act==='lock')await toggleLockFolder(f);
+  else if(actBtn.dataset.act==='ren')await renameFolder(f);
+  else if(actBtn.dataset.act==='del')await deleteFolder(f);
+  return;
+ }
+ if(e.target.closest('#newFolderCard')){await createFolder();return}
+ const card=e.target.closest('[data-open]');if(!card)return;
+ const id=card.dataset.open;
+ if(id!=='all'&&id!=='none'){
+  const f=folders.find(x=>x.id==id);
+  if(!f||!(await verifyFolderPin(f)))return;
+ }
+ cur=id;$('search').value='';render();
+};
+
+/* ---- แสดงรายการอนิเมะข้างในโฟลเดอร์ ---- */
 function render(){
- renderFolders();
+ $('count').textContent=folders.length;
+ if(!$('viewAdd').hidden)return;
+ if(cur===null){
+  $('viewFolders').hidden=false;$('viewList').hidden=true;
+  renderFoldersView();return;
+ }
+ $('viewFolders').hidden=true;$('viewList').hidden=false;
+
+ const f=folders.find(x=>x.id==cur);
+ if(f&&isLocked(f)){cur=null;render();return}
+
+ const title=cur==='all'?'📚 ทั้งหมด':cur==='none'?'📂 ไม่มีโฟลเดอร์':`${f?.pinHash?'🔓':'📁'} ${esc(f?.name||'')}`;
+ $('fhead').innerHTML=`<button type="button" class="back" id="backBtn">← โฟลเดอร์</button>
+  <div class="ftitle">${title}</div>`+
+  (f?`<button type="button" class="act ${f.pinHash?'on':''}" id="lockCurBtn">${f.pinHash?'🔓 เอาล็อคออก':'🔒 ล็อคโฟลเดอร์'}</button>
+  ${f.pinHash?'<button type="button" class="act" id="relockBtn">ล็อคทันที</button>':''}
+  <button type="button" class="act" id="renCurBtn">เปลี่ยนชื่อ</button>
+  <button type="button" class="act" id="delCurBtn">ลบ</button>`:'');
+
+ const lockedIds=new Set(folders.filter(isLocked).map(x=>x.id));
  const q=$('search').value.trim().toLowerCase(),s=$('sort').value;
- let list=items.filter(i=>(cur==='all'||i.folder==cur)&&i.title.toLowerCase().includes(q));
+ let list=items.filter(i=>{
+  if(cur==='all')return !i.folder||!lockedIds.has(i.folder);
+  if(cur==='none')return !i.folder;
+  return i.folder==cur;
+ }).filter(i=>i.title.toLowerCase().includes(q));
+
  const cmp=(a,b)=>a.title.localeCompare(b.title,'th',{sensitivity:'base'});
  if(s==='az')list.sort(cmp);else if(s==='za')list.sort((a,b)=>cmp(b,a));else if(s==='star')list.sort((a,b)=>b.stars-a.stars||b.id-a.id);else list.sort((a,b)=>b.id-a.id);
- $('count').textContent=items.length;$('empty').hidden=list.length>0;
+
+ $('empty').hidden=list.length>0;
  $('grid').innerHTML=list.map(i=>`<div class="card" data-id="${i.id}"><div class="cover">${i.img?`<img src="${esc(i.img)}" alt="" loading="lazy">`:esc(i.title[0]||'?')}</div>
  <div class="body"><div class="title">${i.url?`<a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)}</a>`:esc(i.title)}</div>
  <div class="stars">${[1,2,3,4,5].map(n=>`<button type="button" data-s="${n}" class="${n<=i.stars?'f':''}">★</button>`).join('')}</div>
  <select class="move">${folderOpts(i.folder)}</select>
  <div class="row"><button type="button" class="copy">คัดลอกชื่อ</button><button type="button" class="del" title="ลบ">🗑</button></div></div></div>`).join('');
 }
+
+$('fhead').onclick=async e=>{
+ if(e.target.id==='backBtn'){cur=null;render();return}
+ const f=folders.find(x=>x.id==cur);if(!f)return;
+ if(e.target.id==='lockCurBtn')await toggleLockFolder(f);
+ else if(e.target.id==='relockBtn'){unlocked.delete(f.id);cur=null;render()}
+ else if(e.target.id==='renCurBtn')await renameFolder(f);
+ else if(e.target.id==='delCurBtn')await deleteFolder(f);
+};
+
 $('search').oninput=render;$('sort').onchange=render;
 $('grid').onclick=async e=>{
  const card=e.target.closest('.card');if(!card)return;
@@ -318,7 +494,10 @@ $('file').onchange=e=>readImg(e.target.files[0]);
 $('manual').onsubmit=e=>{
  e.preventDefault();const t=$('name').value.trim();if(!t)return;
  items.push({id:Date.now(),title:t,img:manualImg,url:'',stars:0,folder:$('addFolder').value});
- save();render();$('manual').reset();manualImg='';$('preview').innerHTML='';$('dropText').textContent='คลิกเลือกรูปปก หรือลากรูปมาวาง';show('list');
+ save();$('manual').reset();manualImg='';$('preview').innerHTML='';$('dropText').textContent='คลิกเลือกรูปปก หรือลากรูปมาวาง';
+ const targetFolder=$('addFolder').value;
+ cur=targetFolder?targetFolder:'none';
+ show('list');render();
 };
 </script>
 </body>
