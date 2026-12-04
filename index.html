@@ -27,7 +27,7 @@ main{max-width:1100px;margin:0 auto;padding:20px}
 </style>
 <header>
  <h1><span class="a">Anime</span><span class="n">NAJA</span></h1>
- <nav><button id="tabList" class="on">รายการ (<span id="count">0</span>)</button><button id="tabAdd">+ เพิ่มอนิเมะ</button><button id="lockBtn" title="ล็อก">🔒</button></nav>
+ <nav><button id="tabList" class="on">รายการ (<span id="count">0</span>)</button><button id="tabAdd">+ เพิ่มอนิเมะ</button></nav>
 </header>
 <main>
 <style>
@@ -111,7 +111,7 @@ details{border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer
 </style>
 <div class="modal" id="modal" hidden><form class="box" id="mform"><h2 id="mTitle"></h2><p id="mText"></p><input class="txt" id="mInput"><div class="err" id="mErr"></div><div class="btns"><button type="button" id="mCancel">ยกเลิก</button><button class="ok" id="mOk">ตกลง</button></div></form></div>
 <script>
-const KEY='anime-watchlist-v1',FKEY='anime-folders-v1',PKEY='anime-pin-v1';
+const KEY='anime-watchlist-v1',FKEY='anime-folders-v1';
 const $=id=>document.getElementById(id);
 function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
 function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -125,26 +125,9 @@ function ask({title,text='',value='',type='text',placeholder='',okText='ตก�
  $('mTitle').textContent=title;$('mText').textContent=text;const inp=$('mInput');inp.type=type;inp.value=value;inp.placeholder=placeholder;inp.hidden=type==='none';$('mErr').textContent='';$('mOk').textContent=okText;
  $('modal').hidden=false;if(!inp.hidden)setTimeout(()=>inp.focus(),30);
  const done=v=>{$('modal').hidden=true;$('mform').onsubmit=null;$('mCancel').onclick=null;res(v)};
- $('mCancel').onclick=()=>done(null);$('mCancel').hidden=!!validate&&title.startsWith('🔒');
+ $('mCancel').onclick=()=>done(null);$('mCancel').hidden=false;
  $('mform').onsubmit=e=>{e.preventDefault();const v=inp.value.trim();const er=validate?validate(v):'';if(er){$('mErr').textContent=er;inp.value='';return}done(type==='none'?true:v)};
 })}
-
-/* ---- ล็อกด้วยรหัส PIN ---- */
-async function hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('naja:'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-async function unlock(){
- const pin=load(PKEY,null);if(!pin)return;
- const m=document.querySelector('main');m.style.visibility='hidden';
- while(true){
-  const v=await ask({title:'🔒 ใส่รหัสเพื่อเข้า',type:'password',placeholder:'รหัส PIN',validate:()=>''});
-  if(v===null)continue;
-  if((await hash(v))===pin){m.style.visibility='';break}
-  await ask({title:'รหัสไม่ถูก',text:'รหัสไม่ถูกต้อง ลองใหม่อีกครั้ง',type:'none'});
- }
-}
-$('lockBtn').onclick=async()=>{const pin=load(PKEY,null);
- if(!pin){const v=await ask({title:'ตั้งรหัสล็อก',text:'ทุกครั้งที่เปิดเว็ปบนเครื่องนี้ต้องใส่รหัส (อย่าลืมรหัสนะ!)',type:'password',placeholder:'อย่างน้อย 4 ตัว',validate:v=>v.length<4?'สั้นไป ใส่อย่างน้อย 4 ตัว':''});if(v){store(PKEY,await hash(v));$('lockBtn').textContent='🔐'}}
- else{const v=await ask({title:'จัดการรหัส',text:'ใส่รหัสปัจจุบันเพื่อปิดการล็อก',type:'password'});if(v===null)return;if((await hash(v))===pin){localStorage.removeItem(PKEY);$('lockBtn').textContent='🔒'}else ask({title:'รหัสไม่ถูก',type:'none'})}};
-if(load(PKEY,null))$('lockBtn').textContent='🔐';
 
 /* ---- หน้า / โฟลเดอร์ ---- */
 function show(v){$('viewList').hidden=v!=='list';$('viewAdd').hidden=v!=='add';$('tabList').classList.toggle('on',v==='list');$('tabAdd').classList.toggle('on',v==='add');if(v==='add'){fillFolderSelect();$('q').focus()}}
@@ -231,7 +214,7 @@ $('manual').onsubmit=e=>{
  save();render();$('manual').reset();manualImg='';$('preview').innerHTML='';$('dropText').textContent='คลิกเลือกรูปปก หรือลากรูปมาวาง';show('list');
 };
 
-render();unlock();
+render();
 </script>
 </body>
 </html>
