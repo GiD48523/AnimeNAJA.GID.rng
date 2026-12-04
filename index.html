@@ -20,16 +20,53 @@ input.txt{width:100%}
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 h1{font-size:1.5rem;margin:0;flex:1;font-weight:700}
 h1 .a{color:var(--accent)}h1 .n{color:#fff}
-nav{display:flex;gap:8px}
+nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 16px;border-radius:999px}
 nav button.on{background:var(--accent);border-color:var(--accent);color:#000;font-weight:600}
+.userpill{color:var(--mute);font-size:.85rem;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 main{max-width:1100px;margin:0 auto;padding:20px}
 </style>
 <header>
  <h1><span class="a">Anime</span><span class="n">NAJA</span></h1>
- <nav><button id="tabList" class="on">รายการ (<span id="count">0</span>)</button><button id="tabAdd">+ เพิ่มอนิเมะ</button></nav>
+ <nav id="navBtns" hidden>
+   <button id="tabList" class="on">รายการ (<span id="count">0</span>)</button>
+   <button id="tabAdd">+ เพิ่มอนิเมะ</button>
+   <span class="userpill" id="userName"></span>
+   <button id="logoutBtn" title="ออกจากระบบ">ออก</button>
+ </nav>
 </header>
-<main>
+
+<style>
+.authwrap{max-width:400px;margin:48px auto;padding:0 20px}
+.authcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;display:flex;flex-direction:column;gap:14px}
+.authcard h2{margin:0;font-size:1.3rem;text-align:center}
+.authcard p{margin:0;color:var(--mute);font-size:.9rem;text-align:center}
+.gbtn{border:1px solid var(--line);background:#fff;color:#111;padding:11px;border-radius:12px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:.85rem}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.authbtns{display:flex;gap:8px}
+.authbtns button{flex:1;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-weight:600}
+.authbtns .ok{background:var(--accent);border-color:var(--accent);color:#000}
+.aerr{color:#ff6b6b;font-size:.88rem;min-height:1.2em;text-align:center}
+</style>
+<section id="authView" class="authwrap" hidden>
+ <div class="authcard">
+   <h2>เข้าสู่ระบบ <span style="color:var(--accent)">Anime</span>NAJA</h2>
+   <p>ล็อกอินเพื่อดูและบันทึกลิสต์อนิเมะส่วนตัวของคุณ</p>
+   <button type="button" class="gbtn" id="googleBtn">ดำเนินการต่อด้วย Google</button>
+   <div class="or">หรือใช้อีเมล</div>
+   <form id="authForm" style="display:flex;flex-direction:column;gap:10px">
+     <input class="txt" id="aEmail" type="email" placeholder="อีเมล" required>
+     <input class="txt" id="aPass" type="password" placeholder="รหัสผ่าน (อย่างน้อย 6 ตัว)" minlength="6" required>
+     <div class="authbtns">
+       <button type="submit" class="ok" id="loginBtn">เข้าสู่ระบบ</button>
+       <button type="button" id="regBtn">สมัครใหม่</button>
+     </div>
+   </form>
+   <div class="aerr" id="aErr"></div>
+ </div>
+</section>
+
+<main id="appMain" hidden>
 <style>
 .folders{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:999px}
@@ -110,17 +147,36 @@ details{border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer
 .box .btns .ok{background:var(--accent);color:#000;font-weight:600}
 </style>
 <div class="modal" id="modal" hidden><form class="box" id="mform"><h2 id="mTitle"></h2><p id="mText"></p><input class="txt" id="mInput"><div class="err" id="mErr"></div><div class="btns"><button type="button" id="mCancel">ยกเลิก</button><button class="ok" id="mOk">ตกลง</button></div></form></div>
-<script>
-const KEY='anime-watchlist-v1',FKEY='anime-folders-v1';
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyAdZnZHDEBdMj7Ma7fkBzY65DIHHuVsgdI",
+ authDomain: "animenaja-c269f.firebaseapp.com",
+ projectId: "animenaja-c269f",
+ storageBucket: "animenaja-c269f.firebasestorage.app",
+ messagingSenderId: "3341987371",
+ appId: "1:3341987371:web:f6aadc820a1cbc950dc46e"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
 const $=id=>document.getElementById(id);
-function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
-function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-let items=load(KEY,[]),folders=load(FKEY,[]),cur='all';
-items.forEach(i=>{i.stars??=0;i.folder??=''});
-function save(){store(KEY,items);store(FKEY,folders)}
+let items=[],folders=[],cur='all',userDocRef=null,unsubSnap=null;
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
-/* ---- กล่องข้อความ (แทน prompt) ---- */
+async function save(){
+ if(!userDocRef)return;
+ try{await setDoc(userDocRef,{items,folders,updatedAt:Date.now()})}
+ catch(e){await ask({title:'บันทึกไม่สำเร็จ',text:'ข้อมูลอาจใหญ่เกินไปหรือการเชื่อมต่อมีปัญหา',type:'none'})}
+}
+
+/* ---- กล่องข้อความ ---- */
 function ask({title,text='',value='',type='text',placeholder='',okText='ตกลง',validate}){return new Promise(res=>{
  $('mTitle').textContent=title;$('mText').textContent=text;const inp=$('mInput');inp.type=type;inp.value=value;inp.placeholder=placeholder;inp.hidden=type==='none';$('mErr').textContent='';$('mOk').textContent=okText;
  $('modal').hidden=false;if(!inp.hidden)setTimeout(()=>inp.focus(),30);
@@ -128,6 +184,57 @@ function ask({title,text='',value='',type='text',placeholder='',okText='ตก�
  $('mCancel').onclick=()=>done(null);$('mCancel').hidden=false;
  $('mform').onsubmit=e=>{e.preventDefault();const v=inp.value.trim();const er=validate?validate(v):'';if(er){$('mErr').textContent=er;inp.value='';return}done(type==='none'?true:v)};
 })}
+
+/* ---- ระบบล็อกอิน ---- */
+function authErrMsg(e){
+ const c=e?.code||'';
+ if(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/user-not-found')return 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
+ if(c==='auth/email-already-in-use')return 'อีเมลนี้ถูกใช้งานแล้ว';
+ if(c==='auth/weak-password')return 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร';
+ if(c==='auth/invalid-email')return 'รูปแบบอีเมลไม่ถูกต้อง';
+ if(c==='auth/popup-closed-by-user')return 'ยกเลิกการเข้าสู่ระบบ';
+ if(c==='auth/unauthorized-domain')return 'โดเมนนี้ยังไม่ได้รับอนุญาตใน Firebase (เพิ่มใน Authorized domains)';
+ return 'เกิดข้อผิดพลาด: '+(e?.message||c);
+}
+
+$('googleBtn').onclick=async()=>{
+ $('aErr').textContent='';
+ try{await signInWithPopup(auth,new GoogleAuthProvider())}
+ catch(e){$('aErr').textContent=authErrMsg(e)}
+};
+$('authForm').onsubmit=async e=>{
+ e.preventDefault();$('aErr').textContent='';
+ try{await signInWithEmailAndPassword(auth,$('aEmail').value.trim(),$('aPass').value)}
+ catch(e){$('aErr').textContent=authErrMsg(e)}
+};
+$('regBtn').onclick=async()=>{
+ $('aErr').textContent='';
+ const em=$('aEmail').value.trim(),pw=$('aPass').value;
+ if(!em||pw.length<6){$('aErr').textContent='กรุณาใส่อีเมลและรหัสผ่านอย่างน้อย 6 ตัว';return}
+ try{await createUserWithEmailAndPassword(auth,em,pw)}
+ catch(e){$('aErr').textContent=authErrMsg(e)}
+};
+$('logoutBtn').onclick=()=>signOut(auth);
+
+onAuthStateChanged(auth,user=>{
+ if(unsubSnap){unsubSnap();unsubSnap=null}
+ if(!user){
+  userDocRef=null;items=[];folders=[];cur='all';
+  $('authView').hidden=false;$('appMain').hidden=true;$('navBtns').hidden=true;
+  return;
+ }
+ $('authView').hidden=true;$('appMain').hidden=false;$('navBtns').hidden=false;
+ $('userName').textContent=user.displayName||user.email||'บัญชีผู้ใช้';
+ userDocRef=doc(db,'users',user.uid,'data','watchlist');
+ unsubSnap=onSnapshot(userDocRef,snap=>{
+  const d=snap.exists()?snap.data():{};
+  items=Array.isArray(d.items)?d.items:[];
+  folders=Array.isArray(d.folders)?d.folders:[];
+  items.forEach(i=>{i.stars??=0;i.folder??=''});
+  render();
+  if(!$('viewAdd').hidden)fillFolderSelect();
+ });
+});
 
 /* ---- หน้า / โฟลเดอร์ ---- */
 function show(v){$('viewList').hidden=v!=='list';$('viewAdd').hidden=v!=='add';$('tabList').classList.toggle('on',v==='list');$('tabAdd').classList.toggle('on',v==='add');if(v==='add'){fillFolderSelect();$('q').focus()}}
@@ -201,7 +308,7 @@ let manualImg='';
 function readImg(file){
  if(!file||!file.type.startsWith('image/'))return;
  const fr=new FileReader();
- fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,400/im.width);c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);manualImg=c.toDataURL('image/jpeg',.82);$('preview').innerHTML=`<img src="${manualImg}" alt="">`;$('dropText').textContent='คลิกเพื่อเปลี่ยนรูป'};im.src=fr.result};
+ fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,300/im.width);c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);manualImg=c.toDataURL('image/jpeg',.75);$('preview').innerHTML=`<img src="${manualImg}" alt="">`;$('dropText').textContent='คลิกเพื่อเปลี่ยนรูป'};im.src=fr.result};
  fr.readAsDataURL(file);
 }
 $('drop').onclick=()=>$('file').click();
@@ -213,8 +320,6 @@ $('manual').onsubmit=e=>{
  items.push({id:Date.now(),title:t,img:manualImg,url:'',stars:0,folder:$('addFolder').value});
  save();render();$('manual').reset();manualImg='';$('preview').innerHTML='';$('dropText').textContent='คลิกเลือกรูปปก หรือลากรูปมาวาง';show('list');
 };
-
-render();
 </script>
 </body>
 </html>
