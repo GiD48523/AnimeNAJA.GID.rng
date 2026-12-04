@@ -69,9 +69,9 @@ main{max-width:1100px;margin:0 auto;padding:20px}
 <main id="appMain" hidden>
 <style>
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:26px 20px;padding-top:6px}
-.fitem{display:flex;flex-direction:column;gap:8px;cursor:pointer;user-select:none}
+.fitem{display:flex;flex-direction:column;gap:8px;cursor:pointer;user-select:none;position:relative}
 .fstack{position:relative;width:100%;aspect-ratio:1/1.22;display:flex;align-items:center;justify-content:center;padding:8px}
-.sbook{position:absolute;width:68%;aspect-ratio:2/3;border-radius:14px;overflow:hidden;border:2px solid rgba(255,255,255,.22);background:linear-gradient(135deg,#2c1e12,#191919);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.8rem;font-weight:700;box-shadow:0 10px 24px rgba(0,0,0,.75);transition:transform .22s ease,border-color .22s ease}
+.sbook{position:absolute;width:68%;aspect-ratio:2/3;border-radius:14px;overflow:hidden;border:2px solid rgba(255,255,255,.22);background:linear-gradient(135deg,#2c1e12,#191919);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.8rem;font-weight:700;box-shadow:0 10px 24px rgba(0,0,0,.75);transition:transform .22s ease,border-color .22s ease,filter .2s ease}
 .sbook img{width:100%;height:100%;object-fit:cover;display:block}
 .sbook.b0{z-index:4;transform:rotate(0deg);border-color:rgba(255,255,255,.45)}
 .sbook.b1{z-index:3;transform:translate(-13%,3%) rotate(-9deg)}
@@ -81,19 +81,30 @@ main{max-width:1100px;margin:0 auto;padding:20px}
 .fitem:hover .sbook.b1{transform:translate(-18%,4%) rotate(-12deg)}
 .fitem:hover .sbook.b2{transform:translate(18%,3%) rotate(12deg)}
 .fitem:hover .sbook.b3{transform:translate(-6%,-8%) rotate(6deg)}
-.fempty,.flocked{width:76%;aspect-ratio:2/3;border-radius:16px;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 22px rgba(0,0,0,.45);transition:transform .2s ease,border-color .2s ease}
-.fempty{background:linear-gradient(145deg,#181818,#101010);color:var(--mute);font-size:.88rem}
+
+/* สถานะล็อค: เบลอเทา + ป้ายล็อค */
+.fitem.islocked .sbook{filter:blur(12px) grayscale(1) brightness(.42);border-color:rgba(255,255,255,.15)}
+.fitem.islocked:hover .sbook.b0{border-color:rgba(255,255,255,.35)}
+.flock-overlay{position:absolute;z-index:10;width:70%;aspect-ratio:2/3;border-radius:14px;background:rgba(120,120,120,.22);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;font-weight:700;font-size:1rem;box-shadow:0 10px 24px rgba(0,0,0,.55);transition:transform .2s ease,border-color .2s ease}
+.flock-overlay span{font-size:2rem}
+.fitem.islocked:hover .flock-overlay{transform:translateY(-4px) scale(1.02);border-color:var(--accent)}
+
+.fempty{width:76%;aspect-ratio:2/3;border-radius:16px;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 22px rgba(0,0,0,.45);transition:transform .2s ease,border-color .2s ease;background:linear-gradient(145deg,#181818,#101010);color:var(--mute);font-size:.88rem}
 .fempty span{font-size:2.1rem}
-.flocked{background:radial-gradient(circle at top,#2a1c10,#111);color:var(--accent);font-size:.88rem;font-weight:600}
-.flocked span{font-size:2.3rem}
-.fitem:hover .fempty,.fitem:hover .flocked{transform:translateY(-4px);border-color:var(--accent)}
+.fitem:hover .fempty{transform:translateY(-4px);border-color:var(--accent)}
 .fbadge{position:absolute;bottom:10px;right:14px;z-index:12;font-size:.75rem;font-weight:600;background:rgba(0,0,0,.78);color:#fff;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(4px)}
-.finfo{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 6px}
+
+.finfo{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 8px;position:relative}
+.fmeta-col{min-width:0;flex:1}
 .fname{font-weight:700;font-size:1rem;word-break:break-word;line-height:1.25}
-.fmeta{color:var(--mute);font-size:.8rem;white-space:nowrap}
-.facts{display:flex;gap:6px;padding:0 4px}
-.facts button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:5px 8px;font-size:.8rem}
-.facts button:hover{border-color:var(--accent)}
+.fsub{color:var(--mute);font-size:.78rem}
+.dots{border:0;background:transparent;color:var(--mute);width:32px;height:32px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;line-height:1;flex:none}
+.dots:hover{background:var(--card2);color:var(--ink)}
+.fmenu{position:absolute;right:6px;top:36px;z-index:15;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:158px;box-shadow:0 12px 28px rgba(0,0,0,.75);display:flex;flex-direction:column;gap:2px}
+.fmenu button{border:0;background:transparent;color:var(--ink);text-align:left;padding:8px 10px;border-radius:8px;font-size:.86rem;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.fmenu button:hover{background:rgba(255,255,255,.08)}
+.fmenu button.danger{color:#ff7b7b}
+
 .fitem.new .fnewbox{width:76%;aspect-ratio:2/3;margin:auto;border:2px dashed var(--line);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--mute);background:var(--card);transition:border-color .15s,color .15s,transform .18s}
 .fitem.new:hover .fnewbox{border-color:var(--accent);color:var(--ink);transform:translateY(-4px)}
 .fitem.new .plus{font-size:2.2rem;color:var(--accent);line-height:1}
@@ -298,7 +309,8 @@ async function toggleLockFolder(f){
   const v=await ask({title:`🔒 ตั้งรหัสล็อค "${f.name}"`,text:'ตั้งรหัส PIN ตัวเลข 6 หลักสำหรับโฟลเดอร์นี้',type:'password',placeholder:'ตัวเลข 6 หลัก',numeric:true,maxLen:6,validate:v=>/^\d{6}$/.test(v)?'':'ต้องเป็นตัวเลข 6 หลักเท่านั้น'});
   if(!v)return;
   f.pinHash=await hashPin(v);
-  unlocked.add(f.id);
+  if(cur===f.id)unlocked.add(f.id);
+  else unlocked.delete(f.id);
   await save();render();
  }else{
   const v=await ask({title:`🔓 ยกเลิกรหัสล็อค "${f.name}"`,text:'ใส่รหัส PIN 6 หลักปัจจุบันเพื่อปิดการล็อคถาวร',type:'password',placeholder:'ตัวเลข 6 หลัก',numeric:true,maxLen:6,validate:v=>/^\d{6}$/.test(v)?'':'กรุณาใส่ตัวเลข 6 หลัก'});
@@ -347,16 +359,16 @@ $('tabAdd').onclick=()=>show('add');
 function folderOpts(sel){return`<option value="">นอกโฟลเดอร์ (หน้าแรก)</option>`+folders.map(f=>`<option value="${f.id}" ${f.id==sel?'selected':''}>${f.pinHash?'🔒':'📁'} ${esc(f.name)}</option>`).join('')}
 function fillFolderSelect(){$('addFolder').innerHTML=folderOpts(cur||'')}
 
-/* ---- สร้างปกซ้อนเอียงซ้าย-ขวาแบบสลับฟันปลา + ขอบมน ---- */
+/* ---- สร้างปกซ้อนเอียงซ้าย-ขวา + เบลอเทาเมื่อล็อค ---- */
 function stackCoverHtml({list,locked,badgeText}){
- if(locked){
-  return `<div class="fstack"><div class="flocked"><span>🔒</span>ล็อคอยู่</div></div>`;
- }
  const top=list.slice().sort((a,b)=>b.id-a.id).slice(0,4);
+ const books=top.map((a,idx)=>`<div class="sbook b${idx}">${a.img?`<img src="${esc(a.img)}" alt="" loading="lazy">`:esc(a.title[0]||'?')}</div>`).join('');
+ if(locked){
+  return `<div class="fstack">${books}<div class="flock-overlay"><span>🔒</span>ล็อค</div></div>`;
+ }
  if(!top.length){
   return `<div class="fstack"><div class="fempty"><span>📁</span>ยังไม่มีเรื่อง</div><span class="fbadge">${badgeText}</span></div>`;
  }
- const books=top.map((a,idx)=>`<div class="sbook b${idx}">${a.img?`<img src="${esc(a.img)}" alt="" loading="lazy">`:esc(a.title[0]||'?')}</div>`).join('');
  return `<div class="fstack">${books}<span class="fbadge">${badgeText}</span></div>`;
 }
 
@@ -368,22 +380,29 @@ function animeCardsHtml(list){
  <div class="row"><button type="button" class="copy">คัดลอกชื่อ</button><button type="button" class="del" title="ลบ">🗑</button></div></div></div>`).join('');
 }
 
-/* ---- แสดงหน้าแรก (โฟลเดอร์ + เรื่องที่อยู่นอกโฟลเดอร์) ---- */
+/* ---- แสดงหน้าแรก (โฟลเดอร์ + เมนู 3 จุด + เรื่องนอกโฟลเดอร์) ---- */
+function closeAllMenus(){document.querySelectorAll('.fmenu').forEach(m=>m.hidden=true)}
+document.addEventListener('click',closeAllMenus);
+
 function renderFoldersView(){
  let html=folders.map(f=>{
   const flist=items.filter(i=>i.folder==f.id);
   const hasPin=Boolean(f.pinHash);
   const locked=isLocked(f);
-  return `<div class="fitem" data-open="${f.id}">
+  return `<div class="fitem ${locked?'islocked':''}" data-open="${f.id}">
     ${stackCoverHtml({list:flist,locked,badgeText:`${flist.length} เรื่อง`})}
     <div class="finfo">
-      <div class="fname">${hasPin?(locked?'🔒 ':'🔓 '):''}${esc(f.name)}</div>
-      <div class="fmeta">${locked?'ใส่ PIN':'เปิดอยู่'}</div>
-    </div>
-    <div class="facts">
-      <button type="button" data-act="lock" data-fid="${f.id}" title="${hasPin?'ยกเลิก/จัดการล็อค':'ตั้งรหัสล็อค 6 หลัก'}">${hasPin?'🔓':'🔒'}</button>
-      <button type="button" data-act="ren" data-fid="${f.id}" title="เปลี่ยนชื่อ">✏️</button>
-      <button type="button" data-act="del" data-fid="${f.id}" title="ลบโฟลเดอร์">🗑️</button>
+      <div class="fmeta-col">
+        <div class="fname">${esc(f.name)}</div>
+        <div class="fsub">${locked?'🔒 ล็อคอยู่':hasPin?'🔓 ปลดล็อคแล้ว':`${flist.length} เรื่อง`}</div>
+      </div>
+      <button type="button" class="dots" data-dots="${f.id}" title="ตัวเลือก">⋯</button>
+      <div class="fmenu" id="fmenu-${f.id}" hidden>
+        <button type="button" data-act="lock" data-fid="${f.id}">${hasPin?'🔓 ยกเลิกรหัสล็อค':'🔒 ตั้งรหัสล็อค'}</button>
+        ${hasPin&&!locked?`<button type="button" data-act="relock" data-fid="${f.id}">🔒 ล็อคทันที</button>`:''}
+        <button type="button" data-act="ren" data-fid="${f.id}">✏️ เปลี่ยนชื่อ</button>
+        <button type="button" class="danger" data-act="del" data-fid="${f.id}">🗑️ ลบโฟลเดอร์</button>
+      </div>
     </div>
   </div>`;
  }).join('');
@@ -401,11 +420,22 @@ function renderFoldersView(){
 }
 
 $('folderGrid').onclick=async e=>{
+ const dots=e.target.closest('[data-dots]');
+ if(dots){
+  e.stopPropagation();
+  const menu=$('fmenu-'+dots.dataset.dots);
+  const wasHidden=menu.hidden;
+  closeAllMenus();
+  menu.hidden=!wasHidden;
+  return;
+ }
  const actBtn=e.target.closest('[data-act]');
  if(actBtn){
   e.stopPropagation();
+  closeAllMenus();
   const f=folders.find(x=>x.id==actBtn.dataset.fid);if(!f)return;
   if(actBtn.dataset.act==='lock')await toggleLockFolder(f);
+  else if(actBtn.dataset.act==='relock'){unlocked.delete(f.id);render()}
   else if(actBtn.dataset.act==='ren')await renameFolder(f);
   else if(actBtn.dataset.act==='del')await deleteFolder(f);
   return;
