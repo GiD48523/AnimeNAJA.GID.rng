@@ -29,7 +29,7 @@ main{max-width:1100px;margin:0 auto;padding:20px}
 <header>
  <h1><span class="a">Anime</span><span class="n">NAJA</span></h1>
  <nav id="navBtns" hidden>
-   <button id="tabList" class="on">โฟลเดอร์ (<span id="count">0</span>)</button>
+   <button id="tabList" class="on">หน้าแรก (<span id="count">0</span>)</button>
    <button id="tabAdd">+ เพิ่มอนิเมะ</button>
    <span class="userpill" id="userName"></span>
    <button id="logoutBtn" title="ออกจากระบบ">ออก</button>
@@ -68,26 +68,37 @@ main{max-width:1100px;margin:0 auto;padding:20px}
 
 <main id="appMain" hidden>
 <style>
-.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:24px 20px;padding-top:6px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:26px 20px;padding-top:6px}
 .fitem{display:flex;flex-direction:column;gap:8px;cursor:pointer;user-select:none}
-.fstack{position:relative;width:100%;aspect-ratio:1/1.15;border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 22px rgba(0,0,0,.45);transition:transform .18s ease,border-color .18s ease}
-.fitem:hover .fstack{transform:translateY(-4px);border-color:var(--accent)}
-.sbook{position:absolute;top:0;bottom:0;background:linear-gradient(135deg,#2c1e12,#191919);display:flex;align-items:center;justify-content:center;color:#fff;font-size:2rem;font-weight:700;overflow:hidden;box-shadow:4px 0 16px rgba(0,0,0,.85);border-right:1px solid rgba(255,255,255,.16);transition:transform .2s ease}
+.fstack{position:relative;width:100%;aspect-ratio:1/1.22;display:flex;align-items:center;justify-content:center;padding:8px}
+.sbook{position:absolute;width:68%;aspect-ratio:2/3;border-radius:14px;overflow:hidden;border:2px solid rgba(255,255,255,.22);background:linear-gradient(135deg,#2c1e12,#191919);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.8rem;font-weight:700;box-shadow:0 10px 24px rgba(0,0,0,.75);transition:transform .22s ease,border-color .22s ease}
 .sbook img{width:100%;height:100%;object-fit:cover;display:block}
-.fempty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mute);gap:6px;font-size:.9rem;background:linear-gradient(145deg,#181818,#101010)}
-.fempty span{font-size:2.2rem}
-.flocked{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(circle at top,#2a1c10,#111);color:var(--accent);font-size:.88rem;font-weight:600}
-.flocked span{font-size:2.4rem}
-.fbadge{position:absolute;bottom:8px;right:8px;z-index:12;font-size:.75rem;font-weight:600;background:rgba(0,0,0,.72);color:#fff;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(4px)}
-.finfo{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px}
+.sbook.b0{z-index:4;transform:rotate(0deg);border-color:rgba(255,255,255,.45)}
+.sbook.b1{z-index:3;transform:translate(-13%,3%) rotate(-9deg)}
+.sbook.b2{z-index:2;transform:translate(13%,2%) rotate(9deg)}
+.sbook.b3{z-index:1;transform:translate(-4%,-5%) rotate(4deg)}
+.fitem:hover .sbook.b0{transform:translateY(-4px) scale(1.03);border-color:var(--accent)}
+.fitem:hover .sbook.b1{transform:translate(-18%,4%) rotate(-12deg)}
+.fitem:hover .sbook.b2{transform:translate(18%,3%) rotate(12deg)}
+.fitem:hover .sbook.b3{transform:translate(-6%,-8%) rotate(6deg)}
+.fempty,.flocked{width:76%;aspect-ratio:2/3;border-radius:16px;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 22px rgba(0,0,0,.45);transition:transform .2s ease,border-color .2s ease}
+.fempty{background:linear-gradient(145deg,#181818,#101010);color:var(--mute);font-size:.88rem}
+.fempty span{font-size:2.1rem}
+.flocked{background:radial-gradient(circle at top,#2a1c10,#111);color:var(--accent);font-size:.88rem;font-weight:600}
+.flocked span{font-size:2.3rem}
+.fitem:hover .fempty,.fitem:hover .flocked{transform:translateY(-4px);border-color:var(--accent)}
+.fbadge{position:absolute;bottom:10px;right:14px;z-index:12;font-size:.75rem;font-weight:600;background:rgba(0,0,0,.78);color:#fff;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(4px)}
+.finfo{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 6px}
 .fname{font-weight:700;font-size:1rem;word-break:break-word;line-height:1.25}
 .fmeta{color:var(--mute);font-size:.8rem;white-space:nowrap}
-.facts{display:flex;gap:6px}
+.facts{display:flex;gap:6px;padding:0 4px}
 .facts button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:5px 8px;font-size:.8rem}
 .facts button:hover{border-color:var(--accent)}
-.fitem.new .fnewbox{width:100%;aspect-ratio:1/1.15;border:2px dashed var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--mute);background:var(--card);transition:border-color .15s,color .15s}
-.fitem.new:hover .fnewbox{border-color:var(--accent);color:var(--ink)}
+.fitem.new .fnewbox{width:76%;aspect-ratio:2/3;margin:auto;border:2px dashed var(--line);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--mute);background:var(--card);transition:border-color .15s,color .15s,transform .18s}
+.fitem.new:hover .fnewbox{border-color:var(--accent);color:var(--ink);transform:translateY(-4px)}
 .fitem.new .plus{font-size:2.2rem;color:var(--accent);line-height:1}
+
+.sec-title{margin:28px 0 14px;padding-top:20px;border-top:1px solid var(--line);font-size:1rem;font-weight:600;color:var(--mute);display:flex;align-items:center;justify-content:space-between}
 
 .fhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .back{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:999px;font-weight:600}
@@ -112,6 +123,10 @@ main{max-width:1100px;margin:0 auto;padding:20px}
 
 <section id="viewFolders">
  <div class="fgrid" id="folderGrid"></div>
+ <div id="looseWrap" hidden>
+   <div class="sec-title"><span>อนิเมะนอกโฟลเดอร์ (<span id="looseCount">0</span>)</span></div>
+   <div class="grid" id="looseGrid"></div>
+ </div>
 </section>
 
 <section id="viewList" hidden>
@@ -259,7 +274,7 @@ onAuthStateChanged(auth,user=>{
   items=Array.isArray(d.items)?d.items:[];
   folders=Array.isArray(d.folders)?d.folders:[];
   items.forEach(i=>{i.stars??=0;i.folder??=''});
-  if(cur&&cur!=='all'&&cur!=='none'&&!folders.some(f=>f.id==cur))cur=null;
+  if(cur&&!folders.some(f=>f.id==cur))cur=null;
   render();
   if(!$('viewAdd').hidden)fillFolderSelect();
  });
@@ -309,7 +324,7 @@ async function renameFolder(f){
 
 async function deleteFolder(f){
  if(!(await verifyFolderPin(f)))return;
- const ok=await ask({title:'ลบโฟลเดอร์ "'+f.name+'"?',text:'อนิเมะข้างในจะไม่ถูกลบ แค่ย้ายออกมาเป็น "ไม่มีโฟลเดอร์"',type:'none',okText:'ลบ'});
+ const ok=await ask({title:'ลบโฟลเดอร์ "'+f.name+'"?',text:'อนิเมะข้างในจะไม่ถูกลบ แค่ย้ายออกมาอยู่หน้านอกโฟลเดอร์',type:'none',okText:'ลบ'});
  if(ok){items.forEach(i=>{if(i.folder==f.id)i.folder=''});folders=folders.filter(x=>x!==f);if(cur==f.id)cur=null;await save();render()}
 }
 
@@ -326,51 +341,36 @@ function show(tab){
   else{$('viewFolders').hidden=true;$('viewList').hidden=false}
  }
 }
-$('tabList').onclick=()=>{cur=null;render()};
+$('tabList').onclick=()=>{cur=null;show('list');render()};
 $('tabAdd').onclick=()=>show('add');
 
-function folderOpts(sel){return`<option value="">ไม่มีโฟลเดอร์</option>`+folders.map(f=>`<option value="${f.id}" ${f.id==sel?'selected':''}>${f.pinHash?'🔒':'📁'} ${esc(f.name)}</option>`).join('')}
-function fillFolderSelect(){$('addFolder').innerHTML=folderOpts(cur&&cur!=='all'&&cur!=='none'?cur:'')}
+function folderOpts(sel){return`<option value="">นอกโฟลเดอร์ (หน้าแรก)</option>`+folders.map(f=>`<option value="${f.id}" ${f.id==sel?'selected':''}>${f.pinHash?'🔒':'📁'} ${esc(f.name)}</option>`).join('')}
+function fillFolderSelect(){$('addFolder').innerHTML=folderOpts(cur||'')}
 
-/* ---- สร้างปกซ้อน 3-4 เรื่องแบบการ์ดเรียงเหลื่อม ---- */
-function stackCoverHtml({list,locked,badgeText,emptyIcon='📁'}){
+/* ---- สร้างปกซ้อนเอียงซ้าย-ขวาแบบสลับฟันปลา + ขอบมน ---- */
+function stackCoverHtml({list,locked,badgeText}){
  if(locked){
   return `<div class="fstack"><div class="flocked"><span>🔒</span>ล็อคอยู่</div></div>`;
  }
  const top=list.slice().sort((a,b)=>b.id-a.id).slice(0,4);
  if(!top.length){
-  return `<div class="fstack"><div class="fempty"><span>${emptyIcon}</span>ยังไม่มีเรื่อง</div><span class="fbadge">${badgeText}</span></div>`;
+  return `<div class="fstack"><div class="fempty"><span>📁</span>ยังไม่มีเรื่อง</div><span class="fbadge">${badgeText}</span></div>`;
  }
- const n=top.length;
- const widths=[100,82,72,64][n-1];
- const step=[0,18,14,12][n-1];
- const books=top.map((a,idx)=>{
-  const left=idx*step;
-  const z=10-idx;
-  return `<div class="sbook" style="left:${left}%;width:${widths}%;z-index:${z}">${a.img?`<img src="${esc(a.img)}" alt="" loading="lazy">`:esc(a.title[0]||'?')}</div>`;
- }).join('');
+ const books=top.map((a,idx)=>`<div class="sbook b${idx}">${a.img?`<img src="${esc(a.img)}" alt="" loading="lazy">`:esc(a.title[0]||'?')}</div>`).join('');
  return `<div class="fstack">${books}<span class="fbadge">${badgeText}</span></div>`;
 }
 
-/* ---- แสดงหน้าโฟลเดอร์ ---- */
+function animeCardsHtml(list){
+ return list.map(i=>`<div class="card" data-id="${i.id}"><div class="cover">${i.img?`<img src="${esc(i.img)}" alt="" loading="lazy">`:esc(i.title[0]||'?')}</div>
+ <div class="body"><div class="title">${i.url?`<a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)}</a>`:esc(i.title)}</div>
+ <div class="stars">${[1,2,3,4,5].map(n=>`<button type="button" data-s="${n}" class="${n<=i.stars?'f':''}">★</button>`).join('')}</div>
+ <select class="move">${folderOpts(i.folder)}</select>
+ <div class="row"><button type="button" class="copy">คัดลอกชื่อ</button><button type="button" class="del" title="ลบ">🗑</button></div></div></div>`).join('');
+}
+
+/* ---- แสดงหน้าแรก (โฟลเดอร์ + เรื่องที่อยู่นอกโฟลเดอร์) ---- */
 function renderFoldersView(){
- const lockedIds=new Set(folders.filter(isLocked).map(f=>f.id));
- const visibleItems=items.filter(i=>!i.folder||!lockedIds.has(i.folder));
- const noneItems=items.filter(i=>!i.folder);
-
- let html=`<div class="fitem" data-open="all">
-   ${stackCoverHtml({list:visibleItems,locked:false,badgeText:`${visibleItems.length} เรื่อง`,emptyIcon:'📚'})}
-   <div class="finfo"><div class="fname">📚 ทั้งหมด</div><div class="fmeta">${lockedIds.size?'ไม่รวมที่ล็อค':'ทุกเรื่อง'}</div></div>
- </div>`;
-
- if(noneItems.length>0||folders.length===0){
-  html+=`<div class="fitem" data-open="none">
-    ${stackCoverHtml({list:noneItems,locked:false,badgeText:`${noneItems.length} เรื่อง`,emptyIcon:'📂'})}
-    <div class="finfo"><div class="fname">📂 ไม่มีโฟลเดอร์</div><div class="fmeta">ทั่วไป</div></div>
-  </div>`;
- }
-
- html+=folders.map(f=>{
+ let html=folders.map(f=>{
   const flist=items.filter(i=>i.folder==f.id);
   const hasPin=Boolean(f.pinHash);
   const locked=isLocked(f);
@@ -393,6 +393,11 @@ function renderFoldersView(){
  </div>`;
 
  $('folderGrid').innerHTML=html;
+
+ const loose=items.filter(i=>!i.folder).sort((a,b)=>b.id-a.id);
+ $('looseWrap').hidden=loose.length===0;
+ $('looseCount').textContent=loose.length;
+ $('looseGrid').innerHTML=animeCardsHtml(loose);
 }
 
 $('folderGrid').onclick=async e=>{
@@ -407,17 +412,14 @@ $('folderGrid').onclick=async e=>{
  }
  if(e.target.closest('#newFolderCard')){await createFolder();return}
  const card=e.target.closest('[data-open]');if(!card)return;
- const id=card.dataset.open;
- if(id!=='all'&&id!=='none'){
-  const f=folders.find(x=>x.id==id);
-  if(!f||!(await verifyFolderPin(f)))return;
- }
- cur=id;$('search').value='';render();
+ const f=folders.find(x=>x.id==card.dataset.open);
+ if(!f||!(await verifyFolderPin(f)))return;
+ cur=f.id;$('search').value='';render();
 };
 
 /* ---- แสดงรายการอนิเมะข้างในโฟลเดอร์ ---- */
 function render(){
- $('count').textContent=folders.length;
+ $('count').textContent=items.length;
  if(!$('viewAdd').hidden)return;
  if(cur===null){
   $('viewFolders').hidden=false;$('viewList').hidden=true;
@@ -426,33 +428,22 @@ function render(){
  $('viewFolders').hidden=true;$('viewList').hidden=false;
 
  const f=folders.find(x=>x.id==cur);
- if(f&&isLocked(f)){cur=null;render();return}
+ if(!f||isLocked(f)){cur=null;render();return}
 
- const title=cur==='all'?'📚 ทั้งหมด':cur==='none'?'📂 ไม่มีโฟลเดอร์':`${f?.pinHash?'🔓':'📁'} ${esc(f?.name||'')}`;
- $('fhead').innerHTML=`<button type="button" class="back" id="backBtn">← โฟลเดอร์</button>
-  <div class="ftitle">${title}</div>`+
-  (f?`<button type="button" class="act ${f.pinHash?'on':''}" id="lockCurBtn">${f.pinHash?'🔓 เอาล็อคออก':'🔒 ล็อคโฟลเดอร์'}</button>
+ $('fhead').innerHTML=`<button type="button" class="back" id="backBtn">← หน้าแรก</button>
+  <div class="ftitle">${f.pinHash?'🔓':'📁'} ${esc(f.name)}</div>
+  <button type="button" class="act ${f.pinHash?'on':''}" id="lockCurBtn">${f.pinHash?'🔓 เอาล็อคออก':'🔒 ล็อคโฟลเดอร์'}</button>
   ${f.pinHash?'<button type="button" class="act" id="relockBtn">ล็อคทันที</button>':''}
   <button type="button" class="act" id="renCurBtn">เปลี่ยนชื่อ</button>
-  <button type="button" class="act" id="delCurBtn">ลบ</button>`:'');
+  <button type="button" class="act" id="delCurBtn">ลบ</button>`;
 
- const lockedIds=new Set(folders.filter(isLocked).map(x=>x.id));
  const q=$('search').value.trim().toLowerCase(),s=$('sort').value;
- let list=items.filter(i=>{
-  if(cur==='all')return !i.folder||!lockedIds.has(i.folder);
-  if(cur==='none')return !i.folder;
-  return i.folder==cur;
- }).filter(i=>i.title.toLowerCase().includes(q));
-
+ let list=items.filter(i=>i.folder==cur&&i.title.toLowerCase().includes(q));
  const cmp=(a,b)=>a.title.localeCompare(b.title,'th',{sensitivity:'base'});
  if(s==='az')list.sort(cmp);else if(s==='za')list.sort((a,b)=>cmp(b,a));else if(s==='star')list.sort((a,b)=>b.stars-a.stars||b.id-a.id);else list.sort((a,b)=>b.id-a.id);
 
  $('empty').hidden=list.length>0;
- $('grid').innerHTML=list.map(i=>`<div class="card" data-id="${i.id}"><div class="cover">${i.img?`<img src="${esc(i.img)}" alt="" loading="lazy">`:esc(i.title[0]||'?')}</div>
- <div class="body"><div class="title">${i.url?`<a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)}</a>`:esc(i.title)}</div>
- <div class="stars">${[1,2,3,4,5].map(n=>`<button type="button" data-s="${n}" class="${n<=i.stars?'f':''}">★</button>`).join('')}</div>
- <select class="move">${folderOpts(i.folder)}</select>
- <div class="row"><button type="button" class="copy">คัดลอกชื่อ</button><button type="button" class="del" title="ลบ">🗑</button></div></div></div>`).join('');
+ $('grid').innerHTML=animeCardsHtml(list);
 }
 
 $('fhead').onclick=async e=>{
@@ -465,7 +456,8 @@ $('fhead').onclick=async e=>{
 };
 
 $('search').oninput=render;$('sort').onchange=render;
-$('grid').onclick=async e=>{
+
+async function handleCardClick(e){
  const card=e.target.closest('.card');if(!card)return;
  const item=items.find(x=>x.id==card.dataset.id);if(!item)return;
  const star=e.target.closest('[data-s]');
@@ -473,12 +465,14 @@ $('grid').onclick=async e=>{
  const cp=e.target.closest('.copy');
  if(cp){try{await navigator.clipboard.writeText(item.title)}catch(err){}cp.textContent='คัดลอกแล้ว ✓';cp.classList.add('done');setTimeout(()=>{cp.textContent='คัดลอกชื่อ';cp.classList.remove('done')},1200);return}
  if(e.target.closest('.del')){const ok=await ask({title:'ลบ "'+item.title+'"?',text:'ลบออกจากรายการของคุณ',type:'none',okText:'ลบ'});if(ok){items=items.filter(x=>x!==item);save();render()}}
-};
-$('grid').onchange=e=>{
+}
+function handleCardChange(e){
  if(!e.target.classList.contains('move'))return;
  const card=e.target.closest('.card');const item=items.find(x=>x.id==card.dataset.id);
  if(item){item.folder=e.target.value;save();render()}
-};
+}
+$('grid').onclick=handleCardClick;$('grid').onchange=handleCardChange;
+$('looseGrid').onclick=handleCardClick;$('looseGrid').onchange=handleCardChange;
 
 /* ---- ค้นหาจาก MyAnimeList (Jikan API) ---- */
 let found=[];
@@ -518,7 +512,7 @@ $('manual').onsubmit=e=>{
  items.push({id:Date.now(),title:t,img:manualImg,url:'',stars:0,folder:$('addFolder').value});
  save();$('manual').reset();manualImg='';$('preview').innerHTML='';$('dropText').textContent='คลิกเลือกรูปปก หรือลากรูปมาวาง';
  const targetFolder=$('addFolder').value;
- cur=targetFolder?targetFolder:'none';
+ cur=targetFolder?targetFolder:null;
  show('list');render();
 };
 </script>
