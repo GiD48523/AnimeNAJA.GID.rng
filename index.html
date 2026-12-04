@@ -362,7 +362,7 @@ function fillFolderSelect(){$('addFolder').innerHTML=folderOpts(cur||'')}
 /* ---- สร้างปกซ้อนเอียงซ้าย-ขวา + เบลอเทาเมื่อล็อค ---- */
 function stackCoverHtml({list,locked,badgeText}){
  const top=list.slice().sort((a,b)=>b.id-a.id).slice(0,4);
- const books=top.map((a,idx)=>`<div class="sbook b${idx}">${a.img?`<img src="${esc(a.img)}" alt="" loading="lazy">`:esc(a.title[0]||'?')}</div>`).join('');
+ const books=top.map((a,idx)=>`<div class="sbook b${idx}">${a.img?`<img src="${esc(a.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:esc(a.title[0]||'?')}</div>`).join('');
  if(locked){
   return `<div class="fstack">${books}<div class="flock-overlay"><span>🔒</span>ล็อค</div></div>`;
  }
@@ -373,7 +373,7 @@ function stackCoverHtml({list,locked,badgeText}){
 }
 
 function animeCardsHtml(list){
- return list.map(i=>`<div class="card" data-id="${i.id}"><div class="cover">${i.img?`<img src="${esc(i.img)}" alt="" loading="lazy">`:esc(i.title[0]||'?')}</div>
+ return list.map(i=>`<div class="card" data-id="${i.id}"><div class="cover">${i.img?`<img src="${esc(i.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:esc(i.title[0]||'?')}</div>
  <div class="body"><div class="title">${i.url?`<a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)}</a>`:esc(i.title)}</div>
  <div class="stars">${[1,2,3,4,5].map(n=>`<button type="button" data-s="${n}" class="${n<=i.stars?'f':''}">★</button>`).join('')}</div>
  <select class="move">${folderOpts(i.folder)}</select>
@@ -504,9 +504,74 @@ function handleCardChange(e){
 $('grid').onclick=handleCardClick;$('grid').onchange=handleCardChange;
 $('looseGrid').onclick=handleCardClick;$('looseGrid').onchange=handleCardChange;
 
-/* ---- อ่านลิงก์หลายเว็บ + ค้นหาชื่อเรื่อง (เอาแค่ภาพปกกับชื่อเรื่อง) ---- */
+/* ---- อ่านลิงก์หลายเว็บ + กู้คืนปกอัตโนมัติ (เอาแค่ภาพปกกับชื่อเรื่อง) ---- */
 function cleanWebTitle(t){
- return String(t||'').replace(/\s*[-|–—:]\s*(ดูอนิเมะ|พากย์ไทย|ซับไทย|ตอนที่\s*\d+|Watch\s+Online|Watch|Anime|MyAnimeList|AniList|Bilibili|Netflix|Crunchyroll).*$/i,'').trim()||String(t||'').trim();
+ return String(t||'')
+  .replace(/\s*(ตอนที่\s*\d+.*|EP\.?\s*\d+.*|Season\s*\d+.*|SS\d+.*|ซับไทย.*|พากย์ไทย.*|ดูอนิเมะ.*|ดูการ์ตูน.*|HD.*|Full.*)/gi,'')
+  .replace(/\s*[-|–—:]\s*(ดูอนิเมะ|พากย์ไทย|ซับไทย|Watch.*|Anime.*|MyAnimeList.*|AniList.*|Bilibili.*|Netflix.*|Crunchyroll.*|TrueID.*|iQIYI.*|WeTV.*).*$/i,'')
+  .replace(/^\s*(ดูอนิเมะ|อนิเมะ)\s+/i,'')
+  .trim();
+}
+
+function extractSlugTitle(rawUrl){
+ try{
+  const u=new URL(rawUrl);
+  const segs=u.pathname.split('/').filter(Boolean);
+  let slug=segs.pop()||'';
+  if(/^(watch|ep|episode|info|detail|\d+)$/i.test(slug)&&segs.length)slug=segs.pop();
+  slug=decodeURIComponent(slug).replace(/\.[a-z0-9]{2,5}$/i,'').replace(/[-_]+/g,' ');
+  return cleanWebTitle(slug);
+ }catch(e){return ''}
+}
+
+function isGoodImg(u){
+ return Boolean(u)&&!/\.(ico|svg)(\?|$)/i.test(u)&&!/favicon|logo/i.test(u);
+}
+
+function absUrl(u,base){
+ if(!u)return '';
+ try{return new URL(u,base).href}catch(e){return u}
+}
+
+async function searchAnimeByName(q){
+ try{
+  const r=await fetch(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(q)}&limit=6&sfw=true`);
+  if(r.ok){
+   const j=await r.json();
+   const list=(j.data||[]).map(a=>({title:a.title,img:a.images?.jpg?.large_image_url||a.images?.jpg?.image_url||''}));
+   if(list.length)return list;
+  }
+ }catch(e){}
+ try{
+  const r=await fetch('https://graphql.anilist.co',{
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({query:'query($s:String){Page(perPage:5){media(search:$s,type:ANIME){title{english romaji native}coverImage{extraLarge large}}}}',variables:{s:q}})
+  });
+  if(r.ok){
+   const j=await r.json();
+   return (j?.data?.Page?.media||[]).map(m=>({title:m.title?.english||m.title?.romaji||m.title?.native||'',img:m.coverImage?.extraLarge||m.coverImage?.large||''})).filter(x=>x.title);
+  }
+ }catch(e){}
+ return [];
+}
+
+function parseHtmlMeta(html,baseUrl){
+ const doc=new DOMParser().parseFromString(html||'','text/html');
+ const t=doc.querySelector('meta[property="og:title"]')?.content
+  ||doc.querySelector('meta[name="twitter:title"]')?.content
+  ||doc.querySelector('h1')?.textContent
+  ||doc.querySelector('title')?.textContent||'';
+ let img=doc.querySelector('meta[property="og:image:secure_url"]')?.content
+  ||doc.querySelector('meta[property="og:image"]')?.content
+  ||doc.querySelector('meta[name="twitter:image"]')?.content
+  ||doc.querySelector('link[rel="image_src"]')?.href||'';
+ if(!img){
+  doc.querySelectorAll('script[type="application/ld+json"]').forEach(s=>{
+   if(img)return;
+   try{const d=JSON.parse(s.textContent);const im=d?.image;img=Array.isArray(im)?im[0]:(typeof im==='string'?im:im?.url||'')}catch(e){}
+  });
+ }
+ return {title:cleanWebTitle(t),img:absUrl(img,baseUrl)};
 }
 
 async function lookupByUrl(rawUrl){
@@ -529,24 +594,36 @@ async function lookupByUrl(rawUrl){
    if(m)return[{title:m.title?.english||m.title?.romaji||m.title?.native||'',img:m.coverImage?.extraLarge||m.coverImage?.large||''}];
   }
  }
+
+ let title='',img='';
  try{
   const r=await fetch(`https://api.microlink.io/?url=${encodeURIComponent(rawUrl)}`);
   if(r.ok){
    const j=await r.json(),d=j?.data;
-   if(d&&(d.title||d.image?.url))return[{title:cleanWebTitle(d.title),img:d.image?.url||''}];
+   if(d){title=cleanWebTitle(d.title||'');if(isGoodImg(d.image?.url))img=d.image.url}
   }
  }catch(e){}
- try{
-  const r=await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(rawUrl)}`);
-  if(r.ok){
-   const j=await r.json();
-   const doc=new DOMParser().parseFromString(j.contents||'','text/html');
-   const t=doc.querySelector('meta[property="og:title"]')?.content||doc.querySelector('title')?.textContent||'';
-   let img=doc.querySelector('meta[property="og:image"]')?.content||'';
-   if(img&&img.startsWith('/'))img=new URL(img,rawUrl).href;
-   if(t)return[{title:cleanWebTitle(t),img}];
-  }
- }catch(e){}
+
+ if(!title||!img){
+  try{
+   const r=await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(rawUrl)}`);
+   if(r.ok){
+    const j=await r.json();
+    const meta=parseHtmlMeta(j.contents,rawUrl);
+    if(!title&&meta.title)title=meta.title;
+    if(!img&&isGoodImg(meta.img))img=meta.img;
+   }
+  }catch(e){}
+ }
+
+ if(!title)title=extractSlugTitle(rawUrl);
+
+ if(title&&!img){
+  const rescued=await searchAnimeByName(title);
+  if(rescued.length)return rescued.slice(0,3);
+  return [{title,img:''}];
+ }
+ if(title||img)return [{title:title||'ไม่มีชื่อเรื่อง',img}];
  return [];
 }
 
@@ -555,16 +632,9 @@ $('lookup').onsubmit=async e=>{
  e.preventDefault();const q=$('q').value.trim();if(!q)return;
  $('status').textContent='กำลังดึงข้อมูล...';$('results').innerHTML='';
  try{
-  if(/^https?:\/\//i.test(q)){
-   found=await lookupByUrl(q);
-  }else{
-   const r=await fetch(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(q)}&limit=8&sfw=true`);
-   if(!r.ok)throw 0;
-   const j=await r.json();
-   found=(j.data||[]).map(a=>({title:a.title,img:a.images?.jpg?.large_image_url||a.images?.jpg?.image_url||''}));
-  }
-  $('status').textContent=found.length?`พบ ${found.length} เรื่อง`:'อ่านลิงก์หรือค้นหาไม่สำเร็จ ลองเพิ่มเองด้านล่างได้ครับ';
-  $('results').innerHTML=found.map((a,idx)=>`<div class="res">${a.img?`<img src="${esc(a.img)}" alt="">`:''}<div class="t"><b>${esc(a.title)}</b></div><button type="button" class="add" data-idx="${idx}">+ เพิ่ม</button></div>`).join('');
+  found=/^https?:\/\//i.test(q)?await lookupByUrl(q):await searchAnimeByName(q);
+  $('status').textContent=found.length?`พบ ${found.length} เรื่อง`:'อ่านลิงก์นี้ไม่สำเร็จ (เว็บอาจป้องกันบอท) ลองพิมพ์ชื่อเรื่องหรือเพิ่มเองด้านล่างครับ';
+  $('results').innerHTML=found.map((a,idx)=>`<div class="res">${a.img?`<img src="${esc(a.img)}" alt="" referrerpolicy="no-referrer">`:''}<div class="t"><b>${esc(a.title)}</b></div><button type="button" class="add" data-idx="${idx}">+ เพิ่ม</button></div>`).join('');
  }catch(err){$('status').textContent='ค้นหาไม่สำเร็จ ลองใหม่อีกครั้งหรือเพิ่มเองด้านล่าง'}
 };
 $('results').onclick=e=>{
