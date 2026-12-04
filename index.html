@@ -68,20 +68,32 @@ main{max-width:1100px;margin:0 auto;padding:20px}
 
 <main id="appMain" hidden>
 <style>
-.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:16px}
-.fcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;cursor:pointer;position:relative;min-height:155px;transition:border-color .15s,transform .15s}
-.fcard:hover{border-color:var(--accent);transform:translateY(-2px)}
-.fcard.new{border-style:dashed;align-items:center;justify-content:center;color:var(--mute);text-align:center}
-.fcard.new .ficon{font-size:2rem;color:var(--accent)}
-.ftop{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.ficon{font-size:2.2rem;line-height:1}
-.fbadge{font-size:.75rem;padding:3px 8px;border-radius:999px;background:var(--card2);color:var(--mute);border:1px solid var(--line)}
-.fbadge.locked{color:var(--accent);border-color:rgba(255,138,31,.4)}
-.fname{font-weight:700;font-size:1.05rem;word-break:break-word;margin-top:auto}
-.fmeta{color:var(--mute);font-size:.82rem}
-.facts{display:flex;gap:6px;border-top:1px solid var(--line);padding-top:8px;margin-top:2px}
-.facts button{flex:1;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:8px;padding:4px 6px;font-size:.8rem}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:24px 20px;padding-top:8px}
+.fitem{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.fitem:hover .fshape{transform:translateY(-4px)}
+.fshape{position:relative;width:100%;aspect-ratio:4/3.1;transition:transform .18s ease}
+.ftab{position:absolute;top:0;left:0;width:40%;height:15px;border-radius:10px 10px 0 0;background:var(--fc-back,#c96410)}
+.fback{position:absolute;top:11px;inset-inline:0;bottom:0;border-radius:0 14px 16px 16px;background:var(--fc-back,#c96410);overflow:visible;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.fpeek{position:absolute;inset-inline:12px;top:-10px;bottom:22%;display:flex;justify-content:center;align-items:flex-end;pointer-events:none}
+.pbook{width:42%;aspect-ratio:2/3;border-radius:6px;overflow:hidden;border:2px solid rgba(255,255,255,.85);background:#222;box-shadow:0 4px 10px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:#fff;position:absolute;bottom:0;transition:transform .18s ease}
+.pbook img{width:100%;height:100%;object-fit:cover;display:block}
+.pbook.b0{z-index:3;transform:translateY(-4px)}
+.pbook.b1{z-index:2;transform:translateX(-28%) rotate(-9deg) translateY(2px)}
+.pbook.b2{z-index:1;transform:translateX(28%) rotate(9deg) translateY(2px)}
+.fitem:hover .pbook.b0{transform:translateY(-10px)}
+.fitem:hover .pbook.b1{transform:translateX(-34%) rotate(-12deg) translateY(-3px)}
+.fitem:hover .pbook.b2{transform:translateX(34%) rotate(12deg) translateY(-3px)}
+.ffront{position:absolute;inset-inline:0;bottom:0;height:66%;border-radius:12px 12px 16px 16px;background:linear-gradient(180deg,var(--fc-front,#ff8a1f),var(--fc-deep,#d96b08));border-top:1px solid rgba(255,255,255,.35);box-shadow:0 -4px 12px rgba(0,0,0,.25);z-index:4;display:flex;align-items:center;justify-content:center;padding:10px}
+.flock{font-size:1.8rem;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+.fbadge{position:absolute;top:8px;right:10px;font-size:.78rem;background:rgba(0,0,0,.28);color:#fff;padding:2px 7px;border-radius:999px;backdrop-filter:blur(4px)}
+.fname{font-weight:700;font-size:1rem;text-align:center;word-break:break-word;line-height:1.25}
+.fmeta{color:var(--mute);font-size:.8rem;text-align:center;margin-top:-4px}
+.facts{display:flex;gap:6px;margin-top:2px}
+.facts button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:4px 9px;font-size:.78rem}
 .facts button:hover{border-color:var(--accent)}
+.fitem.new .fnewbox{width:100%;aspect-ratio:4/3.1;border:2px dashed var(--line);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--mute);background:var(--card);transition:border-color .15s}
+.fitem.new:hover .fnewbox{border-color:var(--accent);color:var(--ink)}
+.fitem.new .plus{font-size:2rem;color:var(--accent);line-height:1}
 
 .fhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .back{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:999px;font-weight:600}
@@ -190,6 +202,14 @@ const db = getFirestore(app);
 const $=id=>document.getElementById(id);
 let items=[],folders=[],cur=null,userDocRef=null,unsubSnap=null;
 const unlocked=new Set();
+
+const PALETTES=[
+ {back:'#b85b0c',front:'#ff8a1f',deep:'#d6680a'},
+ {back:'#3180b0',front:'#5cc2f2',deep:'#399ad0'},
+ {back:'#6d5aa6',front:'#a78bfa',deep:'#7e63d4'},
+ {back:'#b3507d',front:'#ec7fb1',deep:'#c9588c'},
+ {back:'#2e8b66',front:'#4ade9d',deep:'#2cb078'}
+];
 
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 async function hashPin(pin){
@@ -326,48 +346,66 @@ $('tabAdd').onclick=()=>show('add');
 function folderOpts(sel){return`<option value="">ไม่มีโฟลเดอร์</option>`+folders.map(f=>`<option value="${f.id}" ${f.id==sel?'selected':''}>${f.pinHash?'🔒':'📁'} ${esc(f.name)}</option>`).join('')}
 function fillFolderSelect(){$('addFolder').innerHTML=folderOpts(cur&&cur!=='all'&&cur!=='none'?cur:'')}
 
+/* ---- สร้างการ์ดแฟ้ม + หนังสืออนิเมะโผล่ ---- */
+function peekBooksHtml(list){
+ const top=list.slice().sort((a,b)=>b.id-a.id).slice(0,3);
+ if(!top.length)return '';
+ return `<div class="fpeek">${top.map((a,idx)=>`<div class="pbook b${idx}">${a.img?`<img src="${esc(a.img)}" alt="">`:esc(a.title[0]||'?')}</div>`).join('')}</div>`;
+}
+
+function folderShapeHtml({pal,list,locked,badgeText}){
+ const style=`--fc-back:${pal.back};--fc-front:${pal.front};--fc-deep:${pal.deep}`;
+ return `<div class="fshape" style="${style}">
+  <div class="ftab"></div>
+  <div class="fback">
+   ${locked?'':peekBooksHtml(list)}
+   <div class="ffront">
+    ${locked?'<span class="flock">🔒</span>':''}
+    ${badgeText?`<span class="fbadge">${badgeText}</span>`:''}
+   </div>
+  </div>
+ </div>`;
+}
+
 /* ---- แสดงหน้าโฟลเดอร์ (สไตล์ GoodNotes) ---- */
 function renderFoldersView(){
  const lockedIds=new Set(folders.filter(isLocked).map(f=>f.id));
- const visibleCount=items.filter(i=>!i.folder||!lockedIds.has(i.folder)).length;
- const noneCount=items.filter(i=>!i.folder).length;
+ const visibleItems=items.filter(i=>!i.folder||!lockedIds.has(i.folder));
+ const noneItems=items.filter(i=>!i.folder);
 
- let html=`<div class="fcard" data-open="all">
-   <div class="ftop"><span class="ficon">📚</span><span class="fbadge">ทั้งหมด</span></div>
+ let html=`<div class="fitem" data-open="all">
+   ${folderShapeHtml({pal:PALETTES[0],list:visibleItems,locked:false,badgeText:`${visibleItems.length} เรื่อง`})}
    <div class="fname">ทั้งหมด</div>
-   <div class="fmeta">${visibleCount} เรื่อง ${lockedIds.size?'(ไม่รวมที่ล็อค)':''}</div>
+   <div class="fmeta">${lockedIds.size?'ไม่รวมโฟลเดอร์ที่ล็อค':'รวมทุกเรื่อง'}</div>
  </div>`;
 
- if(noneCount>0||folders.length===0){
-  html+=`<div class="fcard" data-open="none">
-    <div class="ftop"><span class="ficon">📂</span><span class="fbadge">ทั่วไป</span></div>
+ if(noneItems.length>0||folders.length===0){
+  html+=`<div class="fitem" data-open="none">
+    ${folderShapeHtml({pal:{back:'#4b5563',front:'#6b7280',deep:'#4b5563'},list:noneItems,locked:false,badgeText:`${noneItems.length} เรื่อง`})}
     <div class="fname">ไม่มีโฟลเดอร์</div>
-    <div class="fmeta">${noneCount} เรื่อง</div>
+    <div class="fmeta">รายการทั่วไป</div>
   </div>`;
  }
 
- html+=folders.map(f=>{
-  const cnt=items.filter(i=>i.folder==f.id).length;
+ html+=folders.map((f,idx)=>{
+  const flist=items.filter(i=>i.folder==f.id);
   const hasPin=Boolean(f.pinHash);
   const locked=isLocked(f);
-  return `<div class="fcard" data-open="${f.id}">
-    <div class="ftop">
-      <span class="ficon">${locked?'🔒':'📁'}</span>
-      <span class="fbadge ${hasPin?'locked':''}">${hasPin?(locked?'ล็อคอยู่':'ปลดล็อคแล้ว'):'เปิดอยู่'}</span>
-    </div>
+  const pal=PALETTES[(idx+1)%PALETTES.length];
+  return `<div class="fitem" data-open="${f.id}">
+    ${folderShapeHtml({pal,list:flist,locked,badgeText:locked?'ล็อคอยู่':`${flist.length} เรื่อง`})}
     <div class="fname">${esc(f.name)}</div>
-    <div class="fmeta">${locked?'ใส่รหัสเพื่อดูรายการ':cnt+' เรื่อง'}</div>
+    <div class="fmeta">${locked?'ใส่รหัส PIN เพื่อดู':hasPin?'🔓 ปลดล็อคอยู่':'เปิดอยู่'}</div>
     <div class="facts">
-      <button type="button" data-act="lock" data-fid="${f.id}" title="${hasPin?'จัดการล็อค':'ตั้งรหัสล็อค 6 หลัก'}">${hasPin?'🔓':'🔒'}</button>
+      <button type="button" data-act="lock" data-fid="${f.id}" title="${hasPin?'ยกเลิก/จัดการล็อค':'ตั้งรหัสล็อค 6 หลัก'}">${hasPin?'🔓':'🔒'}</button>
       <button type="button" data-act="ren" data-fid="${f.id}" title="เปลี่ยนชื่อ">✏️</button>
       <button type="button" data-act="del" data-fid="${f.id}" title="ลบโฟลเดอร์">🗑️</button>
     </div>
   </div>`;
  }).join('');
 
- html+=`<div class="fcard new" id="newFolderCard">
-   <div class="ficon">+</div>
-   <div class="fname" style="margin-top:0">โฟลเดอร์ใหม่</div>
+ html+=`<div class="fitem new" id="newFolderCard">
+   <div class="fnewbox"><span class="plus">+</span><span>โฟลเดอร์ใหม่</span></div>
  </div>`;
 
  $('folderGrid').innerHTML=html;
