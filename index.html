@@ -71,12 +71,13 @@ main{max-width:1100px;margin:0 auto;padding:20px}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:26px 20px;padding-top:6px}
 .fitem{display:flex;flex-direction:column;gap:8px;cursor:pointer;user-select:none;position:relative}
 .fstack{position:relative;width:100%;aspect-ratio:1/1.22;display:flex;align-items:center;justify-content:center;padding:8px}
-.sbook{position:absolute;width:68%;aspect-ratio:2/3;border-radius:14px;overflow:hidden;border:2px solid rgba(255,255,255,.78);background:linear-gradient(135deg,#2c1e12,#191919);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.8rem;font-weight:700;box-shadow:0 0 22px rgba(255,255,255,.42),0 0 8px rgba(255,255,255,.35),0 10px 24px rgba(0,0,0,.85);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease,filter .2s ease}
+.sbook{position:absolute;width:68%;aspect-ratio:2/3;border-radius:14px;overflow:hidden;border:1.5px solid rgba(255,255,255,.16);background:linear-gradient(135deg,#2c1e12,#191919);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.8rem;font-weight:700;box-shadow:0 10px 24px rgba(0,0,0,.82);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease,filter .2s ease}
 .sbook img{width:100%;height:100%;object-fit:cover;display:block}
-.sbook.b0{z-index:4;transform:rotate(0deg);border-color:#fff;box-shadow:0 0 28px rgba(255,255,255,.55),0 0 10px rgba(255,255,255,.45),0 10px 26px rgba(0,0,0,.85)}
+.sbook.b0{z-index:4;transform:rotate(0deg);border-color:rgba(255,255,255,.25)}
 .sbook.b1{z-index:3;transform:translate(-13%,3%) rotate(-9deg)}
 .sbook.b2{z-index:2;transform:translate(13%,2%) rotate(9deg)}
 .sbook.b3{z-index:1;transform:translate(-4%,-5%) rotate(4deg)}
+.fitem:hover .sbook{border-color:rgba(255,255,255,.85);box-shadow:0 0 22px rgba(255,255,255,.42),0 0 8px rgba(255,255,255,.35),0 10px 24px rgba(0,0,0,.85)}
 .fitem:hover .sbook.b0{transform:translateY(-4px) scale(1.03);border-color:#fff;box-shadow:0 0 38px rgba(255,255,255,.75),0 0 14px rgba(255,255,255,.6),0 12px 28px rgba(0,0,0,.85)}
 .fitem:hover .sbook.b1{transform:translate(-18%,4%) rotate(-12deg)}
 .fitem:hover .sbook.b2{transform:translate(18%,3%) rotate(12deg)}
