@@ -100,10 +100,12 @@ main{max-width:1100px;margin:0 auto;padding:20px}
 .fsub{color:var(--mute);font-size:.78rem}
 .dots{border:0;background:transparent;color:var(--mute);width:32px;height:32px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;line-height:1;flex:none}
 .dots:hover{background:var(--card2);color:var(--ink)}
-.fmenu{position:absolute;right:6px;top:36px;z-index:15;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:158px;box-shadow:0 12px 28px rgba(0,0,0,.75);display:flex;flex-direction:column;gap:2px}
-.fmenu button{border:0;background:transparent;color:var(--ink);text-align:left;padding:8px 10px;border-radius:8px;font-size:.86rem;display:flex;align-items:center;gap:8px;white-space:nowrap}
-.fmenu button:hover{background:rgba(255,255,255,.08)}
-.fmenu button.danger{color:#ff7b7b}
+.fmenu,.cmenu{position:absolute;right:0;z-index:15;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:150px;box-shadow:0 12px 28px rgba(0,0,0,.75);display:flex;flex-direction:column;gap:2px}
+.fmenu{right:6px;top:36px}
+.cmenu{bottom:40px}
+.fmenu button,.cmenu button{border:0;background:transparent;color:var(--ink);text-align:left;padding:8px 10px;border-radius:8px;font-size:.86rem;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.fmenu button:hover,.cmenu button:hover{background:rgba(255,255,255,.08)}
+.fmenu button.danger,.cmenu button.danger{color:#ff7b7b}
 
 .fitem.new .fnewbox{width:76%;aspect-ratio:2/3;margin:auto;border:2px dashed var(--line);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--mute);background:var(--card);transition:border-color .15s,color .15s,transform .18s}
 .fitem.new:hover .fnewbox{border-color:var(--accent);color:var(--ink);transform:translateY(-4px)}
@@ -119,16 +121,17 @@ main{max-width:1100px;margin:0 auto;padding:20px}
 
 .tools{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}.tools input{flex:1;min-width:180px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
-.cover{aspect-ratio:2/3;background:linear-gradient(135deg,#3a2410,var(--accent));display:flex;align-items:center;justify-content:center;color:#fff;font-size:2.4rem;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;position:relative}
+.cover{aspect-ratio:2/3;background:linear-gradient(135deg,#3a2410,var(--accent));display:flex;align-items:center;justify-content:center;color:#fff;font-size:2.4rem;font-weight:700;border-radius:15px 15px 0 0;overflow:hidden}
 .cover img{width:100%;height:100%;object-fit:cover;display:block}
 .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;flex:1}
 .title{font-weight:600;line-height:1.3;flex:1;word-break:break-word}.title a{color:inherit;text-decoration:none}
 .stars{display:flex;gap:2px}.stars button{background:none;border:0;padding:0 1px;font-size:1.25rem;color:#444;line-height:1}.stars button.f{color:var(--star)}
 .card select{padding:5px 8px;border-radius:8px;font-size:.85rem}
-.row{display:flex;gap:6px}
+.row{display:flex;gap:6px;position:relative}
 .copy{flex:1;border:0;background:var(--accent);color:#000;padding:8px;border-radius:10px;font-weight:600}.copy.done{background:#2bb673;color:#fff}
-.del{border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:10px;padding:0 10px}
+.cdots{border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:10px;padding:0 10px;font-size:1.15rem;line-height:1}
+.cdots:hover{background:var(--card2);color:var(--ink)}
 .empty{text-align:center;color:var(--mute);padding:60px 20px}
 </style>
 
@@ -377,11 +380,18 @@ function animeCardsHtml(list){
  <div class="body"><div class="title">${i.url?`<a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)}</a>`:esc(i.title)}</div>
  <div class="stars">${[1,2,3,4,5].map(n=>`<button type="button" data-s="${n}" class="${n<=i.stars?'f':''}">★</button>`).join('')}</div>
  <select class="move">${folderOpts(i.folder)}</select>
- <div class="row"><button type="button" class="copy">คัดลอกชื่อ</button><button type="button" class="del" title="ลบ">🗑</button></div></div></div>`).join('');
+ <div class="row">
+   <button type="button" class="copy">คัดลอกชื่อ</button>
+   <button type="button" class="cdots" data-cdots="${i.id}" title="ตัวเลือก">⋯</button>
+   <div class="cmenu" id="cmenu-${i.id}" hidden>
+     <button type="button" data-cact="ren" data-cid="${i.id}">✏️ เปลี่ยนชื่อ</button>
+     <button type="button" class="danger" data-cact="del" data-cid="${i.id}">🗑️ ลบ</button>
+   </div>
+ </div></div></div>`).join('');
 }
 
 /* ---- แสดงหน้าแรก (โฟลเดอร์ + เมนู 3 จุด + เรื่องหน้าแรก) ---- */
-function closeAllMenus(){document.querySelectorAll('.fmenu').forEach(m=>m.hidden=true)}
+function closeAllMenus(){document.querySelectorAll('.fmenu,.cmenu').forEach(m=>m.hidden=true)}
 document.addEventListener('click',closeAllMenus);
 
 function renderFoldersView(){
@@ -488,13 +498,35 @@ $('fhead').onclick=async e=>{
 $('search').oninput=render;$('sort').onchange=render;
 
 async function handleCardClick(e){
+ const dots=e.target.closest('[data-cdots]');
+ if(dots){
+  e.stopPropagation();
+  const menu=$('cmenu-'+dots.dataset.cdots);
+  const wasHidden=menu.hidden;
+  closeAllMenus();
+  menu.hidden=!wasHidden;
+  return;
+ }
+ const cact=e.target.closest('[data-cact]');
+ if(cact){
+  e.stopPropagation();
+  closeAllMenus();
+  const item=items.find(x=>x.id==cact.dataset.cid);if(!item)return;
+  if(cact.dataset.cact==='ren'){
+   const n=await ask({title:'เปลี่ยนชื่อเรื่อง',value:item.title,validate:v=>v?'':'ใส่ชื่อเรื่องก่อน'});
+   if(n){item.title=n;save();render()}
+  }else if(cact.dataset.cact==='del'){
+   const ok=await ask({title:'ลบ "'+item.title+'"?',text:'ลบออกจากรายการของคุณ',type:'none',okText:'ลบ'});
+   if(ok){items=items.filter(x=>x!==item);save();render()}
+  }
+  return;
+ }
  const card=e.target.closest('.card');if(!card)return;
  const item=items.find(x=>x.id==card.dataset.id);if(!item)return;
  const star=e.target.closest('[data-s]');
  if(star){item.stars=Number(star.dataset.s);save();render();return}
  const cp=e.target.closest('.copy');
- if(cp){try{await navigator.clipboard.writeText(item.title)}catch(err){}cp.textContent='คัดลอกแล้ว ✓';cp.classList.add('done');setTimeout(()=>{cp.textContent='คัดลอกชื่อ';cp.classList.remove('done')},1200);return}
- if(e.target.closest('.del')){const ok=await ask({title:'ลบ "'+item.title+'"?',text:'ลบออกจากรายการของคุณ',type:'none',okText:'ลบ'});if(ok){items=items.filter(x=>x!==item);save();render()}}
+ if(cp){try{await navigator.clipboard.writeText(item.title)}catch(err){}cp.textContent='คัดลอกแล้ว ✓';cp.classList.add('done');setTimeout(()=>{cp.textContent='คัดลอกชื่อ';cp.classList.remove('done')},1200)}
 }
 function handleCardChange(e){
  if(!e.target.classList.contains('move'))return;
